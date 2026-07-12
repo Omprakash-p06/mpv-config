@@ -61,5 +61,5 @@ Phases execute in numeric order: 1 → 2 → 3
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Core & UI | 2/2 | Complete    | 2026-07-12 |
-| 2. Shaders & Profiles | 2/2 | Complete   | 2026-07-12 |
+| 2. Shaders & Profiles | 2/2 | Complete    | 2026-07-12 |
 | 3. Extensions & Verify | 0/1 | Not started | - |
