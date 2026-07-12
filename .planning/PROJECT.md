@@ -12,11 +12,11 @@ Provide a premium, cinematic viewing experience through optimized video renderin
 
 ### Validated
 
-(None yet — ship to validate)
+- ✓ Integrate ModernX OSC UI (Netflix-like minimalist design) — Validated in Phase 1
+- ✓ Configure rendering backend (vo=gpu-next, d3d11) and hardware decoding (auto-safe) — Validated in Phase 1
 
 ### Active
 
-- [ ] Integrate ModernX OSC UI (Netflix-like minimalist design)
 - [ ] Integrate high-quality upscaling shaders (e.g. FSRCNNX, KrigBilateral) with performance profiling
 - [ ] Implement debanding shaders and settings to reduce color banding in low-bitrate streams
 - [ ] Configure color representation settings (10-bit output, Rec.709/BT.2020 calibration, HDR-to-SDR tone-mapping)
@@ -46,7 +46,7 @@ Provide a premium, cinematic viewing experience through optimized video renderin
 
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
-| ModernX for OSC UI | User selected ModernX for its Netflix-like minimalist UI design | — Pending |
+| ModernX for OSC UI | User selected ModernX for its Netflix-like minimalist UI design | ✓ Good |
 | Balanced Shader Profiles | User wants high quality without overloading the GPU, necessitating structured quality profiles | — Pending |
 
 ## Evolution
@@ -67,4 +67,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-07-12 after initialization*
+*Last updated: 2026-07-12 after Phase 1 completion*
