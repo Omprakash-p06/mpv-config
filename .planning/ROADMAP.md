@@ -38,7 +38,7 @@ Plans:
 **Plans**: 2 plans
 
 Plans:
-- [ ] 02-01: Quality profiles, color depth, debanding, and audio downmixing
+- [x] 02-01: Quality profiles, color depth, debanding, and audio downmixing
 - [ ] 02-02: Shaders integration (Ravu, FSRCNNX, CfL, KrigBilateral, ssimds) and profiling
 
 ### Phase 3: Extensions and Verification
@@ -61,5 +61,5 @@ Phases execute in numeric order: 1 → 2 → 3
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Core & UI | 2/2 | Complete    | 2026-07-12 |
-| 2. Shaders & Profiles | 0/2 | Not started | - |
+| 2. Shaders & Profiles | 1/2 | In Progress|  |
 | 3. Extensions & Verify | 0/1 | Not started | - |
