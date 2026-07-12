@@ -23,7 +23,7 @@ This roadmap defines the transition of the mpv config directory from an empty st
 **Plans**: 2 plans
 
 Plans:
-- [ ] 01-01: Core mpv playback and window configuration
+- [x] 01-01: Core mpv playback and window configuration
 - [ ] 01-02: ModernX UI installation and testing
 
 ### Phase 2: Shaders, Quality Profiles, and Fine-Tuning
@@ -60,6 +60,6 @@ Phases execute in numeric order: 1 → 2 → 3
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Core & UI | 0/2 | Not started | - |
+| 1. Core & UI | 1/2 | In Progress|  |
 | 2. Shaders & Profiles | 0/2 | Not started | - |
 | 3. Extensions & Verify | 0/1 | Not started | - |
