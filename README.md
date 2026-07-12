@@ -10,6 +10,7 @@ This setup swaps standard player interfaces with the ultra-minimalist, high-perf
 
 - **Modern OSC UI (uosc)**: Replaces the default OSD with a gorgeous, fluid, and minimalist interface. Right-clicking anywhere opens a comprehensive context menu for rapid settings tuning.
 - **Timeline Hover Previews (thumbfast)**: Displays hover frame thumbnails as you scrub or move your mouse along the timeline seekbar.
+- **On-the-fly Stream Quality Changer (quality-menu)**: Displays a floating list of video/audio stream qualities on click or using hotkeys, integrating natively with `uosc` menus.
 - **Quality-Preserving Scaling Shaders**: Ships with high-quality neural and bilateral GLSL shaders (`FSRCNNX`, `Ravu`, `KrigBilateral`, `CfL Prediction`).
 - **Dynamic 4K Downscaling**: A conditional profile (`[4k-Downscaling]`) runs `ssimds.glsl` (SSIM Downscaler) only when playing native 4K media to avoid GPU stutter.
 - **Dynamic Audio Downmixing**: Multi-channel tracks (5.1 and 7.1 channels) are lowpassed and downmixed to stereo using professional pan matrices, keeping dialogue clean and audible.
@@ -26,10 +27,12 @@ mpv-config/
 ├── profiles.conf             # Quality scaling presets and downmixing rules
 ├── script-opts/              # Plugin-specific configurations
 │   ├── uosc.conf
-│   └── thumbfast.conf
+│   ├── thumbfast.conf
+│   └── quality-menu.conf
 ├── scripts/                  # Lua scripts
 │   ├── autoload.lua
 │   ├── thumbfast.lua
+│   ├── quality-menu.lua
 │   └── uosc/                 # uosc UI package folder
 ├── fonts/                    # UI Icon fonts
 │   ├── uosc_icons.otf
@@ -68,6 +71,8 @@ Below are the default player controls configured in `input.conf`:
 | `UP` / `DOWN` | Vol Up / Vol Down (+/- 2%) |
 | `MOUSE_BTN2` (Right Click) | Open UOSC Context Menu |
 | `TAB` | Toggle seekbar UI elements overlay |
+| `F` | Open Stream Video Quality Menu |
+| `Alt+F` | Open Stream Audio Quality Menu |
 | `y` | Cycle quality profiles (`HighQuality` -> `Balanced` -> `Fast`) |
 | `h` | Toggle/Cycle debanding |
 | `f` | Toggle Fullscreen |
