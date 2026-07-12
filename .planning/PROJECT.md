@@ -14,14 +14,15 @@ Provide a premium, cinematic viewing experience through optimized video renderin
 
 - ✓ Integrate ModernX OSC UI (Netflix-like minimalist design) — Validated in Phase 1
 - ✓ Configure rendering backend (vo=gpu-next, d3d11) and hardware decoding (auto-safe) — Validated in Phase 1
+- ✓ Integrate high-quality upscaling shaders (FSRCNNX, KrigBilateral, Ravu, CfL) — Validated in Phase 2
+- ✓ Implement debanding presets and cycle keybind — Validated in Phase 2
+- ✓ Configure 10-bit color depth and temporal dithering — Validated in Phase 2
+- ✓ Implement multi-channel audio downmixing (5.1 & 7.1 to stereo) — Validated in Phase 2
 
 ### Active
 
-- [ ] Integrate high-quality upscaling shaders (e.g. FSRCNNX, KrigBilateral) with performance profiling
-- [ ] Implement debanding shaders and settings to reduce color banding in low-bitrate streams
-- [ ] Configure color representation settings (10-bit output, Rec.709/BT.2020 calibration, HDR-to-SDR tone-mapping)
-- [ ] Implement/configure AV1 Film Grain Synthesis or general grain synthesis for a cinematic feel
 - [ ] Clean, organized, and modular configuration file structure based on analysis of the Zabooby and tuilakhanh configs
+- [ ] Implement/configure AV1 Film Grain Synthesis or general grain synthesis for a cinematic feel
 
 ### Out of Scope
 
@@ -47,7 +48,7 @@ Provide a premium, cinematic viewing experience through optimized video renderin
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
 | ModernX for OSC UI | User selected ModernX for its Netflix-like minimalist UI design | ✓ Good |
-| Balanced Shader Profiles | User wants high quality without overloading the GPU, necessitating structured quality profiles | — Pending |
+| Balanced Shader Profiles | User wants high quality without overloading the GPU, necessitating structured quality profiles | ✓ Good |
 
 ## Evolution
 
@@ -67,4 +68,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-07-12 after Phase 1 completion*
+*Last updated: 2026-07-12 after Phase 2 completion*
