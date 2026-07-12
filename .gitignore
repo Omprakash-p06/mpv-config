@@ -1,0 +1,34 @@
+# Windows-specific binaries
+mpv.exe
+mpv.com
+ffmpeg.exe
+d3dcompiler_43.dll
+
+# 7-Zip portable directory
+7z/
+
+# Installer directory
+installer/
+
+# External reference configs (third-party repos cloned locally for reference)
+external_configs/
+
+# mpv runtime cache
+cache/
+
+# Windows thumbnail cache
+Thumbs.db
+ehthumbs.db
+
+# Editor / OS files
+.DS_Store
+Desktop.ini
+*~
+*.swp
+*.swo
+
+# Log files
+*.log
+
+# Compiled Lua bytecode (mpv sometimes generates these)
+*.luac
