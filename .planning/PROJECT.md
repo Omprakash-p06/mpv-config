@@ -8,6 +8,16 @@ A highly optimized, performance-balanced configuration for the mpv video player 
 
 Provide a premium, cinematic viewing experience through optimized video rendering and a modern UI, while ensuring the configuration runs smoothly on standard GPU hardware.
 
+## Current Milestone: v1.1 Adaptive Performance Monitoring
+
+**Goal:** Add real-time performance monitoring and adaptive settings that auto-adjust playback quality based on device performance, while allowing manual quality control — all with minimal CPU overhead.
+
+**Target features:**
+- Real-time monitoring of frame drops, render time, and CPU/GPU load
+- Auto-adjust quality profiles and shaders based on detected performance
+- Toggle monitoring feature on/off
+- Manual quality adjustment via keybind and OSC control
+
 ## Requirements
 
 ### Validated
@@ -21,13 +31,17 @@ Provide a premium, cinematic viewing experience through optimized video renderin
 
 ### Active
 
-- [ ] Clean, organized, and modular configuration file structure based on analysis of the Zabooby and tuilakhanh configs
-- [ ] Implement/configure AV1 Film Grain Synthesis or general grain synthesis for a cinematic feel
+- [ ] Real-time performance monitor (frame drops, render time, CPU/GPU load)
+- [ ] Auto-adjust quality profiles and shaders based on performance metrics
+- [ ] Toggle monitoring/auto-adjust on/off
+- [ ] Manual quality adjustment via keybind
+- [ ] Manual quality adjustment via ModernX OSC
 
 ### Out of Scope
 
 - [ ] Writing a custom OSC UI engine from scratch — we will leverage and customize ModernX
 - [ ] Heavy-weight offline video processing/re-encoding pipeline — we focus on real-time playback optimization in mpv
+- [ ] AV1 Film Grain Synthesis — deferred from v1.0, not in current milestone scope
 
 ## Context
 
@@ -35,13 +49,14 @@ Provide a premium, cinematic viewing experience through optimized video renderin
 - **Referenced Work**:
   - [Zabooby's mpv-config](https://github.com/Zabooby/mpv-config/)
   - [tuilakhanh's mpv-config](https://github.com/tuilakhanh/mpv-config/)
-- **User Preference**: Netflix-like minimalist OSC UI, premium scaling/debanding/color without causing high GPU load or stuttering.
+- **User Preference**: Netflix-like minimalist OSC UI, premium scaling/debanding/color without causing high GPU load or stuttering. Next priority is adaptive quality similar to Netflix/YouTube auto-quality.
 
 ## Constraints
 
 - **Performance**: Shaders and rendering profiles must not overload typical user GPUs or cause dropped frames.
 - **Platform**: Targeted for mpv on Windows.
 - **Maintainability**: Configuration files must be clean, modular, and well-documented.
+- **CPU Overhead**: Monitoring must use minimal CPU resources so it's unnoticeable during playback.
 
 ## Key Decisions
 
@@ -68,4 +83,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-07-12 after Phase 2 completion*
+*Last updated: 2026-07-12 after starting milestone v1.1*

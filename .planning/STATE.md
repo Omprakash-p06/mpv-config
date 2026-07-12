@@ -1,38 +1,41 @@
 ---
 gsd_state_version: 1.0
-milestone: v1.0
-milestone_name: milestone
-status: unknown
-stopped_at: Phase 1 complete, ready to plan Phase 2.
-last_updated: "2026-07-12T18:25:20.887Z"
+milestone: v1.1
+milestone_name: Adaptive Performance Monitoring
+status: defining_requirements
+stopped_at: Milestone v1.1 started — defining requirements and roadmap
+last_updated: "2026-07-12T23:53:00Z"
 progress:
-  total_phases: 3
-  completed_phases: 2
-  total_plans: 4
-  completed_plans: 4
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
 ---
 
 # Project State
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-07-12 after Phase 2 completion)
+See: .planning/PROJECT.md (updated 2026-07-12 after starting milestone v1.1)
 
 **Core value:** Provide a premium, cinematic viewing experience through optimized video rendering and a modern UI, while ensuring the configuration runs smoothly on standard GPU hardware.
-**Current focus:** Phase 3 — Extensions and Verification
+
+**Current focus:** Milestone v1.1 — Adaptive Performance Monitoring
 
 ## Current Position
 
-Phase: 3
-Plan: Not started
+Phase: Not started (defining requirements)
+Plan: —
+Status: Defining requirements
+Last activity: 2026-07-12 — Milestone v1.1 started
 
 ## Performance Metrics
 
 **Velocity:**
 
-- Total plans completed: 4
+- Total plans completed: 2 (v1.0)
 - Average duration: 4 min
-- Total execution time: 0.3 hours
+- Total execution time: 0.1 hours
 
 **Recent Trend:**
 
@@ -45,13 +48,13 @@ Plan: Not started
 
 ### Decisions
 
-Decisions are logged in PROJECT.md Key Decisions table.
-Recent decisions affecting current work:
-
-- [Init]: ModernX selected for Netflix-like minimalist UI.
-- [Init]: Quality profiles (HighQuality, Balanced, Fast) planned for performance-performance scaling.
-- [Phase 1]: Core config files created, default OSC disabled, and ModernX UI files successfully placed.
-- [Phase 2]: Configured HighQuality, Balanced, Fast presets, dynamic multi-channel audio downmixing to stereo, and integrated GLSL shaders (FSRCNNX, Ravu, KrigBilateral, CfL, ssimds).
+| Decision | Rationale | Phase |
+|----------|-----------|-------|
+| ModernX for OSC UI | User selected ModernX for its Netflix-like minimalist UI design | v1.0 |
+| Balanced Shader Profiles | User wants high quality without overloading GPU | v1.0 |
+| Combined metrics monitoring | Monitor frame drops, render time, CPU/GPU load together | v1.1 |
+| Tiered auto-adjust | Profile switch first, individual shader toggles if needed | v1.1 |
+| Dual manual control | Keybind + OSC control for quality adjustment | v1.1 |
 
 ### Pending Todos
 
@@ -63,6 +66,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-07-12 23:56
-Stopped at: Phase 2 complete, ready to plan Phase 3.
+Last session: 2026-07-12
+Stopped at: Milestone v1.1 started, defining requirements.
 Resume file: None
