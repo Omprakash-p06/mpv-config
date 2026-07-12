@@ -1,6 +1,6 @@
 # Debug: cinematic-glass-ui
 
-## Status: INVESTIGATING
+## Status: RESOLVED (commit 8c06fa9)
 
 ## Root Cause Analysis
 

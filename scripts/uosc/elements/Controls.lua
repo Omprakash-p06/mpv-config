@@ -19,7 +19,7 @@ local Controls = class(Element)
 
 function Controls:new() return Class.new(self) --[[@as Controls]] end
 function Controls:init()
-	Element.init(self, 'controls', {render_order = 6})
+	Element.init(self, 'controls', {render_order = 4})
 	---@type ControlItem[] All control elements serialized from `options.controls`.
 	self.controls = {}
 	---@type ControlItem[] Only controls that match current dispositions.
@@ -273,8 +273,8 @@ function Controls:register_badge_updater(badge, element)
 end
 
 function Controls:get_visibility()
-	return Elements:v('speed', 'dragging') and 1 or Elements:maybe('timeline', 'get_is_hovered')
-		and -1 or Element.get_visibility(self)
+	-- Controls are below the timeline, so no forced-hide when timeline is hovered
+	return Element.get_visibility(self)
 end
 
 function Controls:update_dimensions()
@@ -283,10 +283,10 @@ function Controls:update_dimensions()
 	local spacing = round(options.controls_spacing * state.scale)
 	local margin = round(options.controls_margin * state.scale)
 
-	-- Disable when not enough space
-	local available_space = display.height - window_border * 2 - Elements:v('top_bar', 'size', 0)
-		- Elements:v('timeline', 'size', 0)
-	self.enabled = available_space > size + 10
+	-- Disable when not enough vertical space overall
+	local total_bottom_ui = size + Elements:v('timeline', 'size', 0) + margin
+	local available_height = display.height - window_border * 2 - Elements:v('top_bar', 'size', 0)
+	self.enabled = available_height > total_bottom_ui + 10
 
 	-- Reset hide/enabled flags
 	for c, control in ipairs(self.layout) do
@@ -296,10 +296,13 @@ function Controls:update_dimensions()
 
 	if not self.enabled then return end
 
-	-- Container
+	-- Container: controls sit BELOW the timeline, inside the content area
+	-- Timeline.by is at display.height - window_border_size - controls_size
+	-- Controls start at the bottom of the content area, below the timeline
+	self.ax = window_border + margin
+	self.ay = display.height - window_border - size
 	self.bx = display.width - window_border - margin
-	self.by = Elements:v('timeline', 'ay', display.height - window_border) - margin
-	self.ax, self.ay = window_border + margin, self.by - size
+	self.by = display.height - window_border
 
 	-- Controls
 	local available_width, statics_width = self.bx - self.ax, 0

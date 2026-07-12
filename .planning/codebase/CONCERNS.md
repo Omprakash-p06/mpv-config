@@ -1,10 +1,219 @@
-# Codebase Concerns Map
+# Codebase Concerns
 
-This document tracks tech debt, performance constraints, and compatibility notes.
+**Analysis Date:** 2026-07-13
 
-## Technical Debt & Fragility
-- **Core UI Modification**: We have custom-modified `scripts/uosc/elements/TopBar.lua` and `scripts/uosc/elements/PauseIndicator.lua`. Upgrading uosc by overwriting the `uosc/` folder will erase these macOS window buttons and play/rewind center indicator customizations.
-- **Portability of mpv_path**: On Windows, we've set `mpv_path=mpv.exe` inside `thumbfast.conf` so it resolves against the executing directory. If the player folder structure is moved, `thumbfast` may fail to launch if the working directory of the launcher changes.
+## Tech Debt
 
-## Performance Concerns
-- **GPU Overhead on 4K Upscaling**: `FSRCNNX` shader in the `HighQuality` profile is computationally expensive and can drop frames on entry-level or integrated graphics processors during upscaling. The user should toggle to `Balanced` or `Fast` profiles using the `y` key if stuttering occurs.
+### README Documents Non-Existent Keybindings
+- **Issue:** `README.md` claims `y` cycles quality profiles (HighQuality → Balanced → Fast) and `h` toggles/cycles debanding. Neither keybinding exists in `input.conf` or anywhere else in the codebase. Additionally, `README.md` says `F` and `Alt+F` open the quality menus, but `input.conf` actually uses `q` and `Alt+q`.
+- **Files:** `README.md` (lines 76-77), `input.conf`
+- **Impact:** Users read the README, try these keys, and nothing happens. Creates immediate confusion about whether the config is working correctly. Documentation is out of sync with actual configuration.
+- **Fix approach:** Either add `y` (`cycle_values "HighQuality" "Balanced" "Fast"`) and `h` (`cycle deband`) bindings to `input.conf`, or update `README.md` to match what actually exists.
+
+### Context Menu Items Entirely Commented Out
+- **Issue:** `input.conf` lines 27-65 contain a rich hierarchical context menu definition (for uosc's right-click menu), but every single entry is commented out with `#`. The `#!` syntax defines uosc menu items, and the `#` comments them out entirely. The result: the right-click context menu opens but shows no items.
+- **Files:** `input.conf` (lines 27-65)
+- **Impact:** A primary UI feature touted in `README.md` ("Right-clicking anywhere opens a comprehensive context menu for rapid settings tuning") is non-functional. Users right-click and see an empty menu.
+- **Fix approach:** Uncomment the desired menu items. The structure is already well-defined — just remove the leading `#` from selected entries.
+
+### Profile Inheritance Chain Creates Fragile Restore Semantics
+- **Issue:** `[HighQuality]` in `profiles.conf` uses `profile=Balanced` (inheritance), meaning HighQuality first applies all of Balanced's settings, then overrides with its own shaders. Meanwhile, `[4k-Downscaling]` and the audio downmix profiles use `profile-restore=copy-equal`. When profiles are switched programmatically (e.g., via planned `auto-quality.lua`), the `profile-restore` mechanism keeps stale option snapshots and may partially restore Balanced's options while HighQuality is active, or vice versa.
+- **Files:** `profiles.conf` (lines 5-12, 61-80)
+- **Impact:** Profile switching via `apply-profile` may produce incorrect results after 5-10 switches — shaders may not load, deband settings may be wrong. This is a known risk flagged in `.planning/research/PITFALLS.md` and `.planning/STATE.md`.
+- **Fix approach:** Make all auto-switched profiles fully self-contained (no `profile=Balanced` inheritance). Each profile should independently set all its options, including scalers, deband, and dither settings — not just shaders.
+
+### `quality-menu.lua` is a Large Third-Party Script (1,284 Lines)
+- **Issue:** The quality-menu script is an external dependency (v4.1.1) that accounts for a significant portion of the codebase's Lua code. It has its own complex state machine, format fetching via yt-dlp subprocess, text-based menu rendering, and uosc integration. Scripts of this size increase maintenance burden and troubleshooting complexity.
+- **Files:** `scripts/quality-menu.lua` (1,284 lines)
+- **Impact:** Any mpv API breakage or yt-dlp format change requires updating this large script. It has its own configuration (`script-opts/quality-menu.conf`) that must stay synchronized.
+- **Fix approach:** No immediate action required, but keep version pinned and test after mpv updates. Consider if the feature justifies the complexity.
+
+### `mpv/fonts.conf` is System-Level and Should Not Be in User Config
+- **Issue:** The file `mpv/fonts.conf` is a standard fontconfig configuration file with placeholder paths (`WINDOWSFONTDIR`, `WINDOWSUSERFONTDIR`). This file is usually bundled with mpv's internal data and is not a user configuration file. Its presence in this repository (at the user-config level) is unusual and may cause fontconfig to ignore the actual system configuration.
+- **Files:** `mpv/fonts.conf`
+- **Impact:** Potential font rendering issues if this file overrides the system's fontconfig settings. The "DO NOT EDIT THIS FILE" comment (line 8) confirms it's a distribution file, not a user config.
+- **Fix approach:** Verify whether this file is actually needed. If not, remove it. If it serves a purpose, document what it does.
+
+### `thumbfast.conf` Has Quit-After-Inactivity Disabled
+- **Issue:** `quit_after_inactivity=0` in `script-opts/thumbfast.conf` means the thumbnailer subprocess spawned by thumbfast never quits on its own once created. It runs for the entire player session.
+- **Files:** `script-opts/thumbfast.conf` (line 26)
+- **Impact:** An idle background process consuming memory and potentially holding GPU resources for the entire duration of an mpv session, even when thumbnails aren't being generated.
+- **Fix approach:** Set a reasonable inactivity timeout (e.g., 30-60 seconds) so the thumbnailer process exits when not needed.
+
+---
+
+## Known Bugs
+
+### PauseIndicator OSD Race Condition on Windows
+- **Symptoms:** When pausing, the pause indicator OSD is not drawn because the OSD update is lost due to an mpv race condition specific to Windows builds.
+- **Files:** `scripts/uosc/elements/PauseIndicator.lua` (lines 37-39)
+- **Trigger:** Pausing playback on Windows. The workaround uses a 50ms timeout to force an OSD update.
+- **Workaround:** `mp.add_timeout(.05, function() osd:update() end)` — the comment notes `.03` still lost renders, `.04` was fine, and `.05` was chosen as safe margin.
+- **Status:** Confirmed mpv upstream bug with known workaround. Not a codebase fix but a platform limitation.
+
+### OSD Overlay Redraw Bug (mpv Issue #10227)
+- **Symptoms:** Setting an OSD overlay to hidden does not cause a redraw, leaving stale content visible.
+- **Files:** `scripts/quality-menu.lua` (lines 304-311)
+- **Trigger:** Closing the quality menu. Workaround clears data first, updates, then sets hidden and updates again.
+- **Workaround:**
+  ```lua
+  osd.data = ''
+  osd:update()
+  osd.hidden = true
+  osd:update()
+  ```
+
+### Window Sizing Issues with `--geometry` (Inherited from uosc)
+- **Symptoms:** The `autofit=75%x75%` in `mpv.conf` may interact poorly with uosc's window border element when mpv is launched with certain geometry flags. uosc has documented workarounds for this.
+- **Files:** `mpv.conf` (line 19), `scripts/uosc/elements/WindowBorder.lua`
+- **Trigger:** Using `--geometry` flags with uosc's `window_border` feature.
+- **Workaround:** uosc's WindowBorder element handles window border drawing in no-border mode, but the interaction with `autofit` sizing on Windows has been a recurring issue in uosc issue tracker.
+
+---
+
+## Security Considerations
+
+### Updater.ps1 Downloads Executables from External Sources
+- **Risk:** `installer/updater.ps1` downloads `7zr.exe` from `https://www.7-zip.org/a/7zr.exe`, mpv builds from sourceforge.net, and yt-dlp from github.com — all over HTTPS, which is good. However, there is no checksum verification after download. If any of these sources are compromised, malicious binaries could be installed.
+- **Files:** `installer/updater.ps1` (lines 25, 73, 86, 95, 126)
+- **Current mitigation:** HTTPS connections with TLS 1.2 enforced (line 567). No other integrity verification.
+- **Recommendations:** Add SHA-256 hash verification after downloads. At minimum for the 7zr.exe download which runs with elevated privileges when the installer is used.
+
+### Admin Privilege Escalation Required for Installation
+- **Risk:** `installer/mpv-install.bat` requires administrator privileges (tested via `openfiles` command) and modifies system registry (`HKLM\SOFTWARE\Classes`, etc.). Running this script grants full registry write access to the mpv installation path and file associations.
+- **Files:** `installer/mpv-install.bat`
+- **Current mitigation:** The script checks for admin rights and refuses to run without them.
+- **Recommendations:** Ensure scripts are run from trusted locations. Consider adding a warning about what registry keys will be modified.
+
+### No Environment Variable Validation in Updater.ps1
+- **Risk:** `updater.ps1` uses environment variables (`$env:windir`) and constructs file paths by concatenating user input (architecture type, filenames). While PowerShell does provide some protections, crafted filenames from RSS feeds could potentially path-traverse.
+- **Files:** `installer/updater.ps1` (lines 83, 86, 405-406)
+- **Current mitigation:** Low likelihood since data comes from trusted RSS feeds over HTTPS, but no input sanitization is performed.
+- **Recommendations:** Use `Join-Path` instead of string concatenation for all path construction.
+
+---
+
+## Performance Bottlenecks
+
+### Conditional `[4k-Downscaling]` Profile Clears All Shaders
+- **Problem:** When playing 4K content (height >= 2160 or width >= 3840), the `[4k-Downscaling]` profile fires and executes `glsl-shaders-clr`, wiping whatever quality profile shaders (FSRCNNX, Ravu, KrigBilateral, CfL Prediction) are currently loaded. It only loads `ssimds.glsl`. This means the user's selected quality profile is silently nullified during 4K playback.
+- **Files:** `profiles.conf` (lines 75-80)
+- **Cause:** The `profile-cond` evaluates on every relevant property change and the profile uses `profile-restore=copy-equal` to restore shaders after 4K content ends. But the clr + single-shader approach discards all other rendering improvements.
+- **Improvement path:** Instead of clearing all shaders, detect the resolution and selectively enable/disable only the downscaler shader, preserving the user's chosen upscaler and chroma shader preferences. Or integrate this into the quality profile system rather than using a conditional profile.
+
+### Extremely Large GLSL Shader Files
+- **Problem:** Several shader files are very large, requiring significant GPU memory and compilation time:
+  - `ravu_z_ar_r3.glsl` — **5.1 MB** (largest, the `Zoom` variant of Ravu upscaler)
+  - `FSRCNNX_x2_16-0-4-1.glsl` — **232 KB** (neural network shader)
+  - `krigbl.glsl` — **12 KB**
+  - `CfL_Prediction.glsl` — **12 KB**
+  - `ssimds.glsl` — **6 KB**
+- **Files:** `shaders/ravu_z_ar_r3.glsl` (5.1 MB), `shaders/FSRCNNX_x2_16-0-4-1.glsl` (232 KB)
+- **Cause:** Ravu's zoom variant contains an extremely large lookup table or unrolled shader code. FSRCNNX encodes neural network weights directly in the GLSL.
+- **Improvement path:** The 5.1 MB `ravu_z_ar_r3.glsl` may cause multi-second shader compilation on some GPUs, particularly older Intel or AMD integrated graphics. Profile switching that unloads/reloads this shader could cause visible stalls. Consider using the smaller `ravu_lite` variant or ensuring the Balanced profile is the default (which uses Ravu).
+
+### `demuxer-max-bytes=1GiB` Uses Excessive Memory for Local Files
+- **Problem:** `mpv.conf` sets `demuxer-max-bytes=1GiB` and `demuxer-readahead-secs=300`. For local file playback, 1GiB of readahead is extreme — mpv will pre-cache up to 1GB of data even for a 1-minute video. Only streaming content benefits from large readahead.
+- **Files:** `mpv.conf` (lines 30-31)
+- **Cause:** Conservative setting to ensure smooth streaming, but no conditional logic to reduce for local files.
+- **Improvement path:** Add conditional profile logic to reduce `demuxer-max-bytes` for local files (e.g., `profile-cond=not get("path"):match("^https?://")`). Or explicit documentation noting this is optimized for streaming.
+
+---
+
+## Fragile Areas
+
+### Conditional Profiles with `profile-restore=copy-equal`
+- **Files:** `profiles.conf` (lines 61-80) — `[Downmix-Audio-5.1]`, `[Downmix-Audio-7.1]`, `[4k-Downscaling]`
+- **Why fragile:** All three conditional profiles use `profile-restore=copy-equal`. The restore mechanism copies option values at the time the profile was last _applied_, not at the current state. If manual profile switching happens while a conditional profile is active, `profile-restore` may restore stale values, causing incorrect shader state or audio filter configuration.
+- **Safe modification:** Test profile switching behavior after any change to profile definitions. Always check that manual `apply-profile` calls don't corrupt conditional profile state.
+- **Test coverage:** No automated tests exist for profile interaction behavior.
+
+### `quality-menu.lua` — All URLs Share Shallow-Cloned Data
+- **Files:** `scripts/quality-menu.lua` (lines 1134-1139)
+- **Why fragile:** When `fetch_formats` is false and predefined qualities are used, `url_data[current_url]` is populated via a shallow clone of `opts.predefined_data`. All URLs that use predefined data share the same active format IDs through the clone — meaning changing the format for one URL could affect another if the clone doesn't properly isolate references (the active_id fields are strings and safe, but any future table-valued fields would share references).
+- **Safe modification:** If adding new fields to format data, ensure they are deep-cloned, not reference-shared between URLs.
+
+### `updater.bat` has Fallback Path Logic That May Misidentify Shell
+- **Files:** `updater.bat` (lines 12-18)
+- **Why fragile:** Lines 12-14 check for `pwsh` (PowerShell Core) in PATH and prefer it over `powershell` (Windows PowerShell 5.1). But the comment on line 14 says "run the script using Windows Powershell" while calling `pwsh` — the comment is inverted. Line 17 correctly runs with `powershell` for the fallback. If `pwsh` produces different behavior than `powershell` (different execution policy handling, different modules available), the script behavior differs between systems that have PowerShell Core installed versus those that don't.
+- **Safe modification:** Align the comment with the actual command, or standardize on one PowerShell version.
+
+### uosc's `main.lua` References Deprecated `total_time` Option
+- **Files:** `scripts/uosc/main.lua` (lines 79, 122)
+- **Why fragile:** The `total_time = false` option is marked "deprecated by below" (line 79). There's explicit migration warning logic on line 122. Using deprecated options can cause unexpected behavior in future mpv versions.
+- **Test coverage:** Deprecated options continue to work but the deprecation warning path may not have been tested with all mpv builds. If `total_time` is ever removed, this code path may error.
+
+---
+
+## Scaling Limits
+
+### No Automated Test Coverage
+- **Current capacity:** Zero tests. All verification is manual.
+- **Limit:** As the codebase grows (currently 3+ third-party Lua scripts, 5 GLSL shaders, 4+ configuration files), regressions from changes become harder to detect. The profile switching logic, conditional profile interactions, and uosc menu integration are particularly sensitive to subtle breakage.
+- **Scaling path:** Introduce smoke-test scripts that load mpv with the config, test profile switching, and verify OSD elements render. At minimum, a validation script that parses all `.conf` files for syntax errors.
+
+### `installer/updater.ps1` Single-Threaded Sequential Operations
+- **Current capacity:** Downloads and extracts mpv, yt-dlp, and ffmpeg sequentially. Total update time can be 30-90 seconds depending on bandwidth.
+- **Limit:** As more components are added, the sequential strategy becomes a bottleneck. The script also has no resume capability if a download fails mid-way.
+- **Scaling path:** Implement parallel downloads, checksum verification, and atomic swap of updated binaries.
+
+---
+
+## Dependencies at Risk
+
+### `quality-menu.lua` (v4.1.1) — External Script
+- **Risk:** Tied to yt-dlp's output format. If yt-dlp changes its JSON output format, the `process_json` function in `scripts/quality-menu.lua` (lines 333-498) will silently fail or produce incorrect format lists. The parser is tightly coupled to yt-dlp's format structure.
+- **Impact:** Stream quality menu stops working. User cannot switch video/audio quality on streaming content.
+- **Migration plan:** Keep version pinned in documentation. The script is from a well-maintained upstream (christoph-heinrich/mpv-quality-menu). Monitor for yt-dlp changes.
+
+### `thumbfast.lua` — Relies on Subprocess mpv
+- **Risk:** Spawns a separate mpv process for thumbnail generation. The path to the mpv executable is hardcoded as `mpv.com` in `script-opts/thumbfast.conf` (line 41). If the mpv binary is moved or renamed, thumbnail generation silently fails.
+- **Impact:** Timeline hover previews stop working without any error message shown to the user.
+- **Migration plan:** Use `mp.find_config_file` or detect mpv executable path dynamically as a fallback.
+
+### uosc v5.x — Potential API Breakage
+- **Risk:** uosc has its own update mechanism (`Updater.lua` element). The binding names and `script-message-to` API could change between uosc versions. The `quality-menu.lua` script communicates with uosc via `script-message-to` commands (lines 525-536, 919-978), which are not versioned.
+- **Impact:** Quality menu integration with uosc breaks after a uosc update. Menu items may not render or respond to clicks.
+- **Migration plan:** Pin uosc version. Test integration after any uosc update. The `uosc-version` check in `quality-menu.lua` (line 1262) provides minimum version enforcement.
+
+---
+
+## Missing Critical Features
+
+### No Keyboard Binding for Quality Profile Cycling
+- **Problem:** There is no way to cycle between HighQuality, Balanced, and Fast profiles from the keyboard. The `README.md` claims `y` does this, but no binding exists. The only way to switch profiles is through the (non-functional, entirely commented-out) context menu, or by editing `mpv.conf`.
+- **Files:** `input.conf` — no profile cycling binding exists
+- **Blocks:** Quick quality adjustment during playback. Users must close the player, edit config, and restart.
+- **Fix:** Add `y cycle_values "HighQuality" "Balanced" "Fast"; show-text "Profile: ${profile}"` to `input.conf`.
+
+### No Keybinding for Debanding Toggle
+- **Problem:** There is no keyboard binding to toggle debanding on/off. The `README.md` mentions `h`, but no binding exists. Users cannot quickly compare debanded vs. non-debanded output.
+- **Files:** `input.conf` — no deband toggle binding exists
+- **Blocks:** Side-by-side quality comparison, or disabling deband for performance testing.
+- **Fix:** Add `h cycle deband; show-text "Deband: ${deband}"` to `input.conf`.
+
+---
+
+## Test Coverage Gaps
+
+### Untested Area: Profile Interaction (HighQuality + 4k-Downscaling + Audio Downmix)
+- **What's not tested:** The concurrent operation of manually selected quality profiles (HighQuality/Balanced/Fast) and automatically-triggered conditional profiles ([4k-Downscaling], [Downmix-Audio-5.1], [Downmix-Audio-7.1]). All three use `profile-restore=copy-equal` and can stack on top of each other.
+- **Files:** `profiles.conf` (entire file)
+- **Risk:** After 4K downscaling ends, `profile-restore` may not correctly restore the previous quality profile's shaders, leaving the user with no shaders active. If audio downmix is also active simultaneously, three layers of `profile-restore` interact.
+- **Priority:** High — this is a core UX feature that affects every playback session.
+
+### Untested Area: Quality Menu with uosc
+- **What's not tested:** The `quality-menu.lua` ↔ uosc integration via `script-message-to` commands. The format count display (`vformats`, `aformats` badge on uosc control bar) and menu item rendering rely on undocumented uosc API behavior.
+- **Files:** `scripts/quality-menu.lua` (lines 525-536, 919-978)
+- **Risk:** A uosc update breaks the quality menu integration, and the user cannot see format counts or open the menu from the UI.
+- **Priority:** Medium — only affects streaming users who use the quality menu.
+
+### Untested Area: Updater Script on Clean Windows
+- **What's not tested:** `installer/updater.ps1` behavior on a Windows system without PowerShell 5.1, without 7-Zip installed, without network access, or with restrictive execution policies.
+- **Files:** `installer/updater.ps1`
+- **Risk:** Update fails silently or corrupts the mpv installation. The script suppresses progress output (`$global:progressPreference = 'silentlyContinue'`), making it hard for users to diagnose failures.
+- **Priority:** Low — the updater is a convenience tool, not core playback functionality.
+
+---
+
+*Concerns audit: 2026-07-13*

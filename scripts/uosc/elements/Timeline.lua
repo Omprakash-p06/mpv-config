@@ -51,10 +51,13 @@ function Timeline:update_dimensions()
 	self.progress_line_width = round(options.progress_line_width * state.scale)
 	self.font_size = math.floor(math.min((self.size + 60 * state.scale) * 0.2, self.size * 0.96) * options.font_scale)
 	local window_border_size = Elements:v('window_border', 'size', 0)
+	-- Reserve space for controls below the timeline with 20px gap
+	local controls_size = round(options.controls_size * state.scale)
+	local controls_below_gap = 20 * state.scale
 	self.ax = window_border_size
-	self.ay = display.height - window_border_size - self.size - self.top_border
+	self.by = display.height - window_border_size - controls_size - controls_below_gap
+	self.ay = self.by - self.size - self.top_border
 	self.bx = display.width - window_border_size
-	self.by = display.height - window_border_size
 	self.width = self.bx - self.ax
 	self.chapter_size = math.max((self.by - self.ay) / 10, 3)
 	self.chapter_size_hover = self.chapter_size * 2
@@ -259,6 +262,26 @@ function Timeline:render()
 	-- Progress
 	ass:rect(fax, fay, fbx, fby, {opacity = config.opacity.position})
 
+	-- Progress handle (circular thumb, visible only on hover or dragging)
+	local handle_size = 6 * state.scale
+	if size > handle_size * 3 and (self.proximity_raw == 0 or self.pressed) then
+		local handle_x = round(fbx)
+		local handle_y = fcy
+		-- Shadow for visibility on bright backgrounds
+		ass:new_event()
+		ass:append('{\\pos(0,0)\\rDefault\\an7\\blur3\\bord0\\1c&H000000\\alpha&H80&}')
+		ass:draw_start()
+		ass:rect_cw(handle_x - handle_size, handle_y - handle_size, handle_x + handle_size, handle_y + handle_size)
+		ass:draw_stop()
+		-- Handle itself
+		ass:circle(handle_x, handle_y, handle_size, {
+			color = fg,
+			opacity = config.opacity.position,
+			border = 1.5 * state.scale,
+			border_color = bg,
+		})
+	end
+
 	-- Uncached ranges
 	if state.uncached_ranges then
 		local opts = {size = 80, anchor_y = fby}
@@ -378,9 +401,9 @@ function Timeline:render()
 		func(ass, x, y, align, timestamp, opts)
 	end
 
-	-- Time values
+	-- Time values (plain text, no border — clean minimal look)
 	if text_opacity > 0 then
-		local time_opts = {size = self.font_size, opacity = text_opacity, border = 2 * state.scale}
+		local time_opts = {size = self.font_size, opacity = text_opacity}
 		-- Upcoming cache time
 		local cache_duration = state.cache_duration and state.cache_duration / state.speed or nil
 		if cache_duration and options.buffered_time_threshold > 0

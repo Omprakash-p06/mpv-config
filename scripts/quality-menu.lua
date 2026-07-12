@@ -1282,3 +1282,18 @@ mp.commandv('script-message-to', 'uosc', 'get-version', mp.get_script_name())
 
 mp.commandv('script-message-to', 'uosc', 'get-locale', mp.get_script_name())
 mp.register_script_message('uosc-locale', function(json) locale = utils.parse_json(json) end)
+
+--- Reset quality selection for current URL (revert to default ytdl format)
+mp.register_script_message('quality-reset', function()
+    menu_close()
+    local url = get_url()
+    if url and url_data[url] then
+        url_data[url].video_active_id = nil
+        url_data[url].audio_active_id = nil
+        mp.osd_message('Stream quality reset to default', 2)
+        uosc_set_format_counts()
+        if url == mp.get_property('path') then reload_resume() end
+    else
+        mp.osd_message('No quality selection to reset', 2)
+    end
+end)

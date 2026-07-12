@@ -508,10 +508,12 @@ function update_margins()
 	-- margins are normalized to window size
 	local left, right, top, bottom = 0, 0, 0, 0
 
-	if causes_margin(controls) then
-		bottom = (display.height - controls.ay) / display.height
-	elseif causes_margin(timeline) then
+	-- Check timeline first: controls are below timeline, so timeline.ay is the topmost
+	-- UI element at the bottom and should define the subtitle-safe margin.
+	if causes_margin(timeline) then
 		bottom = (display.height - timeline.ay) / display.height
+	elseif causes_margin(controls) then
+		bottom = (display.height - controls.ay) / display.height
 	end
 
 	if causes_margin(top_bar) then top = top_bar.title_by / display.height end

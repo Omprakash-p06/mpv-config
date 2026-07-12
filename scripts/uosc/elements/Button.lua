@@ -84,8 +84,18 @@ function Button:render()
 		icon_clip = '\\iclip(' .. clip_path.scale .. ', ' .. clip_path.text .. ')'
 	end
 
-	-- Icon
+	-- Icon shadow (blurred, for visibility on bright backgrounds)
 	local x, y = round(self.ax + (self.bx - self.ax) / 2), round(self.ay + (self.by - self.ay) / 2)
+	if options.text_border > 0 and visibility > 0 then
+		ass:new_event()
+		ass:append(string.format(
+			'{\\pos(%d,%d)\\rDefault\\an5\\blur4\\bord0\\shad0\\1c&H000000\\3c&H000000\\1a&H50&\\3a&H50&\\fn%s\\fs%d}%s',
+			x + 1 * state.scale, y + 1 * state.scale,
+			'MaterialIconsRound-Regular', self.font_size,
+			self.icon
+		))
+	end
+	-- Main icon
 	ass:icon(x, y, self.font_size, self.icon, {
 		color = foreground,
 		border = self.active and 0 or options.text_border * state.scale,

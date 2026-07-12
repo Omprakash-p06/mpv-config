@@ -46,8 +46,22 @@ function TopBar:decide_titles()
 	self.alt_title = state.alt_title ~= '' and state.alt_title or nil
 	self.main_title = state.title ~= '' and state.title or nil
 
-	if (self.main_title == 'No file') then
+	-- Clean up technical metadata from anime filenames
+	-- Pattern: [Group] Show - Ep [Res Codec][Subs][CRC].ext → Show - Ep
+	if self.main_title then
+		-- Remove file extension
+		self.main_title = self.main_title:gsub('%.%w+$', '')
+		-- Remove leading [Group] tag
+		self.main_title = self.main_title:gsub('^%[[^%]]+%]%s*', '')
+		-- Remove trailing bracket groups [1080p HEVC AAC][MultiSub][CRC]
+		self.main_title = self.main_title:gsub('%s*%[[^%]]+%]', '')
+	end
+
+	if (self.main_title == 'No file' or self.main_title == '(unavailable)') then
 		self.main_title = t('No file')
+	end
+	if self.alt_title == '(unavailable)' then
+		self.alt_title = nil
 	end
 
 	-- Fall back to alt title if main is empty
@@ -145,9 +159,7 @@ function TopBar:render()
 		for _, button in ipairs(self.buttons) do
 			local rect = {ax = button_ax, ay = self.ay, bx = button_ax + self.size, by = self.by}
 			local is_hover = get_point_to_rectangle_proximity(cursor, rect) == 0
-			local opacity = is_hover and 1 or 0.7
-			local button_fg = is_hover and fg or fgt
-			local button_bg = is_hover and (button.icon == 'close' and 'ffffff1a' or bg) or bg
+			local opacity = is_hover and 1 or 0.85
 
 			cursor:zone('primary_down', rect, button.command)
 
@@ -162,8 +174,19 @@ function TopBar:render()
 				})
 			end
 
+			-- Icon shadow for bright-scene visibility (always white + dark shadow)
+			if options.text_border > 0 and opacity > 0 then
+				ass:new_event()
+				ass:append(string.format(
+					'{\\pos(%d,%d)\\rDefault\\an5\\blur4\\bord0\\shad0\\1c&H000000\\3c&H000000\\1a&H50&\\3a&H50&\\fn%s\\fs%d}%s',
+					bg_ax + bg_size / 2 + 1 * state.scale,
+					bg_ay + bg_size / 2 + 1 * state.scale,
+					'MaterialIconsRound-Regular', bg_size * 0.5,
+					button.icon
+				))
+			end
 			ass:icon(bg_ax + bg_size / 2, bg_ay + bg_size / 2, bg_size * 0.5, button.icon, {
-				color = button_fg,
+				color = fg,
 				border_color = bg,
 				opacity = visibility * opacity,
 				border = options.text_border * state.scale,
@@ -198,7 +221,7 @@ function TopBar:render()
 				and 1 or config.opacity.playlist_position
 			if opacity > 0 then
 				ass:rect(rect.ax, rect.ay, rect.bx, rect.by, {
-					color = fg, opacity = visibility * opacity, radius = state.radius,
+					color = fg, opacity = visibility * opacity * 0.88, radius = state.radius,
 				})
 			end
 			ass:txt(rect.ax + (rect.bx - rect.ax) / 2, rect.ay + (rect.by - rect.ay) / 2, 5, formatted_text, opts)
@@ -268,8 +291,8 @@ function TopBar:render()
 				title_ay = by + spacing
 			end
 
-			-- Current chapter
-			if state.current_chapter then
+			-- Current chapter (skip if title is unavailable)
+			if state.current_chapter and state.current_chapter.title ~= '(unavailable)' and state.current_chapter.title ~= '' then
 				local padding_half = round(padding / 2)
 				local font_size = self.font_size * 0.8
 				local height = font_size * 1.3

@@ -1,20 +1,19 @@
-# Ultra-Minimalist High-Fidelity MPV Configuration
+# Cinematic Glass — MPV Configuration
 
-A premium, highly optimized, and performance-balanced configuration for the **mpv** media player on Windows. 
-
-This setup swaps standard player interfaces with the ultra-minimalist, high-performance **uosc** controller (and hover seekbar previews via `thumbfast`), integrates premium GLSL video upscaling/chroma shaders, and includes dynamic stereo audio downmixing filters.
+A minimalist, high-fidelity configuration for **mpv** on Windows. Combines premium video rendering (GLSL upscaling, debanding, 10-bit dither) with the modern **uosc** interface and timeline thumbnail previews.
 
 ---
 
 ## Features
 
-- **Modern OSC UI (uosc)**: Replaces the default OSD with a gorgeous, fluid, and minimalist interface. Right-clicking anywhere opens a comprehensive context menu for rapid settings tuning.
-- **Timeline Hover Previews (thumbfast)**: Displays hover frame thumbnails as you scrub or move your mouse along the timeline seekbar.
-- **On-the-fly Stream Quality Changer (quality-menu)**: Displays a floating list of video/audio stream qualities on click or using hotkeys, integrating natively with `uosc` menus.
-- **Quality-Preserving Scaling Shaders**: Ships with high-quality neural and bilateral GLSL shaders (`FSRCNNX`, `Ravu`, `KrigBilateral`, `CfL Prediction`).
-- **Dynamic 4K Downscaling**: A conditional profile (`[4k-Downscaling]`) runs `ssimds.glsl` (SSIM Downscaler) only when playing native 4K media to avoid GPU stutter.
-- **Dynamic Audio Downmixing**: Multi-channel tracks (5.1 and 7.1 channels) are lowpassed and downmixed to stereo using professional pan matrices, keeping dialogue clean and audible.
-- **Autoplaylist Loader**: Seamlessly appends adjacent media files in the directory to your active queue.
+- **uosc UI** — Minimalist on-screen controller with right-click context menu, hierarchical settings, and clean glass-panel popups
+- **thumbfast** — Hover-frame thumbnails on the timeline seekbar
+- **Stream quality menu** — Per-URL video/audio format selection via `Q` / `Alt+Q`; reset to default via context menu
+- **3 rendering profiles** — HighQuality (FSRCNNX + KrigBilateral), Balanced (Ravu + CfL Prediction), Fast (bilinear), switchable from context menu
+- **Conditional 4K downscaling** — `ssimds.glsl` loads automatically for ≥3840×2160 content to prevent GPU overload
+- **Multi-channel downmixing** — 5.1/7.1 → stereo with LFE lowpass and dialogue-preserving pan matrices
+- **Auto-debanding** — 2-iteration debanding with anime-tuned threshold (64) in Balanced profile
+- **Autoplaylist** — Adjacent media files auto-appended to the play queue
 
 ---
 
@@ -22,22 +21,22 @@ This setup swaps standard player interfaces with the ultra-minimalist, high-perf
 
 ```
 mpv-config/
-├── mpv.conf                  # Main startup and player settings
-├── input.conf                # Hotkeys mapping and context menu config
-├── profiles.conf             # Quality scaling presets and downmixing rules
-├── script-opts/              # Plugin-specific configurations
-│   ├── uosc.conf
-│   ├── thumbfast.conf
-│   └── quality-menu.conf
-├── scripts/                  # Lua scripts
-│   ├── autoload.lua
-│   ├── thumbfast.lua
-│   ├── quality-menu.lua
-│   └── uosc/                 # uosc UI package folder
-├── fonts/                    # UI Icon fonts
-│   ├── uosc_icons.otf
-│   └── uosc_textures.ttf
-└── shaders/                  # Real-time post-processing GLSL shaders
+├── mpv.conf                  # Core player settings
+├── input.conf                # Key bindings & context menu
+├── profiles.conf             # Quality presets & conditional profiles
+├── script-opts/
+│   ├── uosc.conf             # uosc UI configuration
+│   ├── thumbfast.conf        # Thumbnail preview settings
+│   └── auto-quality.conf     # Automatic quality adaptation (future)
+├── scripts/
+│   ├── autoload.lua          # Directory playlist loader
+│   ├── thumbfast.lua         # Timeline thumbnail generator
+│   ├── quality-menu.lua      # Stream quality selector
+│   └── uosc/                 # uosc OSC package
+├── fonts/
+│   ├── uosc_icons.otf        # Material Icons for UI buttons
+│   └── uosc_textures.ttf     # Texture atlas for seekbar etc.
+└── shaders/                  # GLSL post-processing shaders
     ├── FSRCNNX_x2_16-0-4-1.glsl
     ├── ravu_z_ar_r3.glsl
     ├── krigbl.glsl
@@ -47,42 +46,81 @@ mpv-config/
 
 ---
 
-## Rendering Quality Profiles
+## Installation
 
-Cycle profiles dynamically using the `y` hotkey:
+1. **Locate your mpv config directory**:
+   - Windows: `%APPDATA%\mpv\` (typically `C:\Users\<You>\AppData\Roaming\mpv\`)
 
-| Profile | Description | Scale Shader | Chroma Shader | Temporal Dither | Dither Depth |
-|---------|-------------|--------------|---------------|-----------------|--------------|
-| **HighQuality** | Ultra fidelity | FSRCNNX | KrigBilateral | Yes | 10-bit |
-| **Balanced** | Optimal balance | Ravu | CfL Prediction | Yes | Auto |
-| **Fast** | Low GPU usage | Bilinear | Bilinear | No | None (Off) |
+2. **Copy files** into that directory:
+   - Place `mpv.conf`, `input.conf`, `profiles.conf` at the root
+   - Place `script-opts/`, `scripts/`, `fonts/`, `shaders/` directories and their contents
+
+   Final structure should look like:
+   ```
+   %APPDATA%\mpv\
+   ├── mpv.conf
+   ├── input.conf
+   ├── profiles.conf
+   ├── script-opts\
+   ├── scripts\
+   ├── fonts\
+   └── shaders\
+   ```
+
+3. **Install fonts** (one-time):
+   - Open `fonts/uosc_icons.otf` and click **Install** (provides Material Icons for UI button labels)
+   - Open `fonts/uosc_textures.ttf` and click **Install** (provides seekbar textures)
+
+4. **Run mpv** — open any video file. Right-click to access the full context menu.
 
 ---
 
-## Control Keybindings
+## Quick Reference
 
-Below are the default player controls configured in `input.conf`:
+### Keyboard Shortcuts
 
 | Key | Action |
 |-----|--------|
-| `SPACE` | Play / Pause (with OSD flash indicator) |
-| `RIGHT` / `LEFT` | Seek 5 seconds forward / backward |
-| `WHEEL_UP` / `WHEEL_DOWN` | Vol Up / Vol Down (+/- 2%) |
-| `UP` / `DOWN` | Vol Up / Vol Down (+/- 2%) |
-| `MOUSE_BTN2` (Right Click) | Open UOSC Context Menu |
-| `TAB` | Toggle seekbar UI elements overlay |
-| `F` | Open Stream Video Quality Menu |
-| `Alt+F` | Open Stream Audio Quality Menu |
-| `y` | Cycle quality profiles (`HighQuality` -> `Balanced` -> `Fast`) |
-| `h` | Toggle/Cycle debanding |
-| `f` | Toggle Fullscreen |
-| `m` | Toggle Mute |
-| `s` | Capture Screenshot |
+| `Space` | Play / Pause |
+| `→` / `←` | Seek ±5 seconds |
+| `↑` / `↓`, `Wheel Up/Down` | Volume ±2% |
+| `Right Click` | Open context menu |
+| `Tab` | Toggle UI overlay |
+| `Q` | Stream video quality selector |
+| `Alt+Q` | Stream audio quality selector |
+| `C` | Open subtitle track selector |
+| `F` | Toggle fullscreen |
+| `M` | Toggle mute |
+| `S` | Screenshot |
+
+### Context Menu (Right-Click)
+
+- **Open** — File, Playlist, Chapters, Show in Explorer
+- **Quality** — Stream Video Quality (Q), Stream Audio Quality (Alt+Q), Audio Track, Reset to Default
+- **Video** — Profiles (High Quality / Balanced / Fast), Shaders toggle, Debanding toggle
+- **Subtitles** — Load Local, Select Track, Size ±, Delay ±
+- **Audio** — Dialogue Normalization toggle, Cycle Audio Channels
+- **Tools** — Console (Open/Close), Open Config Folder
+- **Exit Player**
+
+### Rendering Profiles
+
+| Profile | Upscaler | Chroma | Dither | When to Use |
+|---------|----------|--------|--------|-------------|
+| **HighQuality** | FSRCNNX (neural) | KrigBilateral | 10-bit temporal | High-end GPU, SD/HD content |
+| **Balanced** *(default)* | Ravu (zoom) | CfL Prediction | Auto temporal | General use, all GPUs |
+| **Fast** | Bilinear | Bilinear | Off | Integrated GPUs, battery saving |
+
+4K content ≥3840×2160 automatically loads **ssimds.glsl** (SSIM-preserving downscaler) regardless of selected profile.
 
 ---
 
-## Installation
+## Notes
 
-1. Copy all configuration files, folders (`script-opts`, `scripts`, `fonts`, `shaders`), and config templates (`mpv.conf`, `input.conf`, `profiles.conf`) directly into your local `mpv` configurations folder:
-   - On Windows: `%APPDATA%\mpv\`
-2. Run `mpv.exe` and enjoy the premium viewing experience!
+- **Windowed mode** runs at **75% of screen size** by default (`autofit=75%x75%`)
+- **Cursor** auto-hides after 1 second of inactivity
+- **Save position on quit** is enabled
+- **Pause indicator** is static (always centered on pause)
+- **Timeline** sits above controls with a 20px gap; subtitles sit ~22px above the timeline
+- **Top bar** always visible, showing media title (stripped of `[Group]` tags and file extensions)
+- **Window controls** (minimize/maximize/close) always white with dark shadow for visibility on bright content

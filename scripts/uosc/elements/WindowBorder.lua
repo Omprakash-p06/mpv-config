@@ -11,7 +11,8 @@ function WindowBorder:init()
 end
 
 function WindowBorder:decide_enabled()
-	self.enabled = options.window_border_size > 0 and not state.fullormaxed and not state.border
+	-- Enabled whenever border is hidden (provides consistent padding in both windowed and fullscreen)
+	self.enabled = options.window_border_size > 0 and not state.border
 	self.size = self.enabled and round(options.window_border_size * state.scale) or 0
 end
 
