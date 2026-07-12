@@ -8,7 +8,7 @@ This roadmap defines the transition of the mpv config directory from an empty st
 
 - [x] **Phase 1: Core Configuration and ModernX UI** - Basic settings setup and Netflix-style ModernX OSC installation. (completed 2026-07-12)
 - [x] **Phase 2: Shaders, Quality Profiles, and Fine-Tuning** - Quality profiles (HighQuality, Balanced, Fast), scaling shaders, debanding toggles, and audio downmixing. (completed 2026-07-12)
-- [ ] **Phase 3: Extensions and Verification** - Timeline thumbnail previews (thumbfast) and rendering benchmark verification.
+- [x] **Phase 3: Extensions and Verification** - Timeline thumbnail previews (thumbfast) and rendering benchmark verification. (completed 2026-07-12)
 
 ## Phase Details
 
@@ -51,7 +51,7 @@ Plans:
 **Plans**: 1 plan
 
 Plans:
-- [ ] 03-01: thumbfast integration and final validation
+- [x] 03-01: thumbfast integration and final validation
 
 ## Progress
 
@@ -62,4 +62,4 @@ Phases execute in numeric order: 1 → 2 → 3
 |-------|----------------|--------|-----------|
 | 1. Core & UI | 2/2 | Complete    | 2026-07-12 |
 | 2. Shaders & Profiles | 2/2 | Complete    | 2026-07-12 |
-| 3. Extensions & Verify | 0/1 | Not started | - |
+| 3. Extensions & Verify | 1/1 | Complete   | 2026-07-12 |
