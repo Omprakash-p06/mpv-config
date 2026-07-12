@@ -21,6 +21,10 @@ updater.bat
 # Cloned reference repositories
 external_configs/
 
+# AI agent artifacts
+CLAUDE.md
+.planning/
+
 # OS-specific files
 Thumbs.db
 .DS_Store
