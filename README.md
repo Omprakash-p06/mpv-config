@@ -1,24 +1,19 @@
-# mpv-config
+# Ultra-Minimalist High-Fidelity MPV Configuration
 
-A clean, well-commented mpv configuration for Windows focused on high-fidelity playback with a minimal interface. Built by studying and combining the best ideas from [Zabooby's mpv-config](https://github.com/Zabooby/mpv-config) and [tuilakhanh's mpv-config](https://github.com/tuilakhanh/mpv-config).
+A premium, highly optimized, and performance-balanced configuration for the **mpv** media player on Windows. 
 
----
-
-## Screenshots
-
-> Play any video and press `y` to cycle quality profiles. Hover the seekbar for thumbnail previews.
+This setup swaps standard player interfaces with the ultra-minimalist, high-performance **uosc** controller (and hover seekbar previews via `thumbfast`), integrates premium GLSL video upscaling/chroma shaders, and includes dynamic stereo audio downmixing filters.
 
 ---
 
 ## Features
 
-- **Modern UI** — ModernX OSC replaces the default player controls with a minimal, clean overlay
-- **Seekbar Thumbnails** — thumbfast generates live preview thumbnails on hover
-- **Three Quality Profiles** — cycle between HighQuality / Balanced / Fast with a single key
-- **High-quality Shaders** — FSRCNNX, Ravu, KrigBilateral, CfL Prediction, and SSIM downscaler
-- **Automatic Audio Downmix** — 5.1 and 7.1 surround tracks auto-downmix to stereo with full dialogue preservation
-- **Smart Debanding** — toggle on/off at any time with `H`
-- **Conditional 4K Profile** — SSIM downscaling auto-enables on 4K+ content
+- **Modern OSC UI (uosc)**: Replaces the default OSD with a gorgeous, fluid, and minimalist interface. Right-clicking anywhere opens a comprehensive context menu for rapid settings tuning.
+- **Timeline Hover Previews (thumbfast)**: Displays hover frame thumbnails as you scrub or move your mouse along the timeline seekbar.
+- **Quality-Preserving Scaling Shaders**: Ships with high-quality neural and bilateral GLSL shaders (`FSRCNNX`, `Ravu`, `KrigBilateral`, `CfL Prediction`).
+- **Dynamic 4K Downscaling**: A conditional profile (`[4k-Downscaling]`) runs `ssimds.glsl` (SSIM Downscaler) only when playing native 4K media to avoid GPU stutter.
+- **Dynamic Audio Downmixing**: Multi-channel tracks (5.1 and 7.1 channels) are lowpassed and downmixed to stereo using professional pan matrices, keeping dialogue clean and audible.
+- **Autoplaylist Loader**: Seamlessly appends adjacent media files in the directory to your active queue.
 
 ---
 
@@ -26,104 +21,63 @@ A clean, well-commented mpv configuration for Windows focused on high-fidelity p
 
 ```
 mpv-config/
-├── mpv.conf                  # Core player settings (video, audio, subtitles, OSD, cache)
-├── profiles.conf             # Quality profiles, audio downmix, and conditional rules
-├── input.conf                # Custom keybindings
-│
-├── scripts/
-│   ├── modernx.lua           # ModernX OSC — replaces the default player UI
-│   ├── autoload.lua          # Automatically adds adjacent files to the playlist
-│   └── thumbfast.lua         # Background thumbnail generator for seekbar previews
-│
-├── script-opts/
-│   └── thumbfast.conf        # thumbfast configuration (size, hwdec, network, etc.)
-│
-├── fonts/
-│   └── fluent-system-icons.ttf   # Icon font required by ModernX
-│
-└── shaders/
-    ├── FSRCNNX_x2_16-0-4-1.glsl  # Neural luma upscaler (HighQuality profile)
-    ├── krigbl.glsl                # Krig Bilateral chroma upscaler (HighQuality profile)
-    ├── ravu_z_ar_r3.glsl          # Ravu luma upscaler (Balanced profile)
-    ├── CfL_Prediction.glsl        # Chroma from Luma prediction (Balanced profile)
-    └── ssimds.glsl                # SSIM-guided downscaler (4K content, auto)
+├── mpv.conf                  # Main startup and player settings
+├── input.conf                # Hotkeys mapping and context menu config
+├── profiles.conf             # Quality scaling presets and downmixing rules
+├── script-opts/              # Plugin-specific configurations
+│   ├── uosc.conf
+│   └── thumbfast.conf
+├── scripts/                  # Lua scripts
+│   ├── autoload.lua
+│   ├── thumbfast.lua
+│   └── uosc/                 # uosc UI package folder
+├── fonts/                    # UI Icon fonts
+│   ├── uosc_icons.otf
+│   └── uosc_textures.ttf
+└── shaders/                  # Real-time post-processing GLSL shaders
+    ├── FSRCNNX_x2_16-0-4-1.glsl
+    ├── ravu_z_ar_r3.glsl
+    ├── krigbl.glsl
+    ├── CfL_Prediction.glsl
+    └── ssimds.glsl
 ```
+
+---
+
+## Rendering Quality Profiles
+
+Cycle profiles dynamically using the `y` hotkey:
+
+| Profile | Description | Scale Shader | Chroma Shader | Temporal Dither | Dither Depth |
+|---------|-------------|--------------|---------------|-----------------|--------------|
+| **HighQuality** | Ultra fidelity | FSRCNNX | KrigBilateral | Yes | 10-bit |
+| **Balanced** | Optimal balance | Ravu | CfL Prediction | Yes | Auto |
+| **Fast** | Low GPU usage | Bilinear | Bilinear | No | None (Off) |
+
+---
+
+## Control Keybindings
+
+Below are the default player controls configured in `input.conf`:
+
+| Key | Action |
+|-----|--------|
+| `SPACE` | Play / Pause (with OSD flash indicator) |
+| `RIGHT` / `LEFT` | Seek 5 seconds forward / backward |
+| `WHEEL_UP` / `WHEEL_DOWN` | Vol Up / Vol Down (+/- 2%) |
+| `UP` / `DOWN` | Vol Up / Vol Down (+/- 2%) |
+| `MOUSE_BTN2` (Right Click) | Open UOSC Context Menu |
+| `TAB` | Toggle seekbar UI elements overlay |
+| `y` | Cycle quality profiles (`HighQuality` -> `Balanced` -> `Fast`) |
+| `h` | Toggle/Cycle debanding |
+| `f` | Toggle Fullscreen |
+| `m` | Toggle Mute |
+| `s` | Capture Screenshot |
 
 ---
 
 ## Installation
 
-> **Requires:** mpv 0.38 or newer on Windows.
-
-1. **Find your mpv config folder:**
-   - `%APPDATA%\mpv` (portable installations may differ — check your mpv directory)
-
-2. **Copy config files:**
-   Copy the contents of this repository into your mpv config folder. The structure should match exactly.
-
-3. **Verify fonts:**
-   `fonts/fluent-system-icons.ttf` must be present for ModernX icons to render correctly.
-
-4. **Done.** Launch mpv — ModernX and all shaders load automatically.
-
----
-
-## Keybindings
-
-| Key | Action |
-|-----|--------|
-| `Space` | Play / Pause |
-| `←` / `→` | Seek ±5 seconds |
-| `↑` / `↓` | Volume ±2 |
-| `Scroll` | Volume ±2 |
-| `m` | Toggle mute |
-| `f` | Toggle fullscreen |
-| `s` | Screenshot |
-| `y` | Cycle quality profile (HighQuality → Balanced → Fast) |
-| `h` | Toggle debanding on/off |
-
-Default mpv bindings also apply — see the [mpv manual](https://mpv.io/manual/stable/#default-key-bindings).
-
----
-
-## Quality Profiles
-
-Switch profiles at any time with `y`. The active profile is shown briefly as an OSD message.
-
-| Profile | Shaders | Best For |
-|---------|---------|----------|
-| **HighQuality** | FSRCNNX + KrigBilateral | Live-action, high-end GPUs |
-| **Balanced** | Ravu + CfL Prediction | General use, mid-range GPUs |
-| **Fast** | None (bilinear) | Weak GPUs, large files, streaming |
-
-The **4k-Downscaling** profile activates automatically on 4K+ content and uses the SSIM downscaler.
-
----
-
-## Audio
-
-Multi-channel audio is automatically downmixed to stereo using a Dolby Pro Logic–style pan matrix with LFE lowpass filtering. This preserves center-channel dialogue clarity without clipping.
-
-- **5.1 surround** — activates when channel count is 5 or 6
-- **7.1 surround** — activates when channel count is 7 or more
-
----
-
-## Shaders
-
-All shaders are sourced from:
-- [FSRCNNX](https://github.com/igv/FSRCNN-TensorFlow) by igv
-- [Ravu](https://github.com/bjin/mpv-prescalers) by bjin
-- [KrigBilateral](https://github.com/igv/GNUScripts) by igv
-- [CfL Prediction](https://github.com/Artoriuz/glsl-chroma-from-luma-prediction) by Artoriuz
-- [SSIM Downscaler](https://github.com/an3223/dotfiles) by an3223
-
----
-
-## Credits
-
-- [Zabooby's mpv-config](https://github.com/Zabooby/mpv-config) — shader selection and profile structure reference
-- [tuilakhanh's mpv-config](https://github.com/tuilakhanh/mpv-config) — settings reference and audio downmix formulas
-- [ModernX](https://github.com/zydezu/ModernX) by zydezu — OSC UI
-- [thumbfast](https://github.com/po5/thumbfast) by po5 — seekbar thumbnail previews
-- [autoload.lua](https://github.com/mpv-player/mpv/blob/master/TOOLS/lua/autoload.lua) — mpv project
+1. Copy all configuration files, folders (`script-opts`, `scripts`, `fonts`, `shaders`), and config templates (`mpv.conf`, `input.conf`, `profiles.conf`) directly into your local `mpv` configurations folder:
+   - On Windows: `%APPDATA%\mpv\`
+2. Run `mpv.exe` and enjoy the premium viewing experience!

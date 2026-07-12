@@ -1,34 +1,26 @@
-# Windows-specific binaries
+# ==========================================
+# Netflix-grade MPV Config gitignore
+# ==========================================
+
+# MPV binaries and libraries
 mpv.exe
 mpv.com
 ffmpeg.exe
 d3dcompiler_43.dll
+settings.xml
 
-# 7-Zip portable directory
+# Executable folders
 7z/
-
-# Installer directory
+doc/
 installer/
+mpv/
 
-# External reference configs (third-party repos cloned locally for reference)
+# Updater script
+updater.bat
+
+# Cloned reference repositories
 external_configs/
 
-# mpv runtime cache
-cache/
-
-# Windows thumbnail cache
+# OS-specific files
 Thumbs.db
-ehthumbs.db
-
-# Editor / OS files
 .DS_Store
-Desktop.ini
-*~
-*.swp
-*.swo
-
-# Log files
-*.log
-
-# Compiled Lua bytecode (mpv sometimes generates these)
-*.luac
