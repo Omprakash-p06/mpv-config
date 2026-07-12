@@ -3,78 +3,101 @@
 **Defined:** 2026-07-12
 **Core Value:** Provide a premium, cinematic viewing experience through optimized video rendering and a modern UI, while ensuring the configuration runs smoothly on standard GPU hardware.
 
-## v1 Requirements
+## v1.1 Requirements
 
-Requirements for initial release. Each maps to roadmap phases.
+Requirements for v1.1 Adaptive Performance Monitoring milestone. Each maps to roadmap phases.
 
-### UI-Configuration (UIC)
+### Performance Monitoring
 
-- [ ] **UIC-01**: Configure mpv to hide default OSC (`osc=no`) and standard window borders (`border=no`).
-- [ ] **UIC-02**: Install and configure ModernX OSC (`modernx.lua` in `scripts/`, icon fonts in `fonts/`) with a dark, minimalist Netflix-like theme.
-- [ ] **UIC-03**: Configure standard file loading structures and default startup parameters (autofit window, keep open, save position on quit).
+- [ ] **MONITOR-01**: Performance monitor polls `frame-drop-count`, `vo-passes`, `estimated-display-fps` at 2Hz interval via periodic timer
+- [ ] **MONITOR-02**: Monitor displays lightweight HUD overlay with key stats (fps, frame drops, render time, current profile)
+- [ ] **MONITOR-03**: HUD overlay is toggleable via keybind (independent from auto-adjust toggle)
+- [ ] **MONITOR-04**: Monitoring pauses during seek (2s debounce window) and when player is paused
 
-### Video-Rendering (REND)
+### Auto-Adjust
 
-- [ ] **REND-01**: Configure rendering driver to use `vo=gpu-next` and the standard D3D11 graphics API for Windows.
-- [ ] **REND-02**: Configure copy-back hardware decoding (`hwdec=d3d11va-copy` or `auto-safe`) to ensure custom shaders compile and apply correctly.
-- [ ] **REND-03**: Set up 10-bit color representation output support and enable temporal dithering to prevent gradients from banding.
-- [ ] **REND-04**: Implement dynamic quality profiles (HighQuality, Balanced, Fast) based on Zabooby and tuilakhanh configurations.
-- [ ] **REND-05**: Implement built-in high-quality debanding parameters toggleable via custom keybind.
+- [ ] **AUTOADJ-01**: Auto-adjust engine evaluates performance metrics and switches quality profiles when sustained degradation/improvement detected
+- [ ] **AUTOADJ-02**: Hysteresis requires N consecutive samples above/below threshold before switching (prevents oscillation)
+- [ ] **AUTOADJ-03**: Asymmetric thresholds — downgrades react faster (3 samples, ~6s) than upgrades (6 samples, ~12s)
+- [ ] **AUTOADJ-04**: Cooldown period of minimum 10s prevents profile thrashing after each switch
 
-### Shaders (SHAD)
+### Toggle Controls
 
-- [ ] **SHAD-01**: Add upscaling shaders (`ravu_z_ar_r3.glsl` and `FSRCNNX_x2_16-0-4-1.glsl`) and integrate them into profiles.
-- [ ] **SHAD-02**: Add chroma upscaling shaders (`krigbl.glsl` and `CfL_Prediction.glsl`) and downscaling shader `ssimds.glsl` into configurations.
+- [ ] **CONTROLS-01**: User can toggle performance monitoring ON/OFF via dedicated keybind
+- [ ] **CONTROLS-02**: User can toggle auto-adjustment ON/OFF via dedicated keybind (separate from monitoring toggle)
+- [ ] **CONTROLS-03**: OSD confirmation shown on each toggle ("Monitoring: ON", "Auto-Adjust: OFF")
 
-### Features-Audio (AUD)
+### Manual Quality Control
 
-- [ ] **AUD-01**: Implement stereo audio downmixing filters for 5.1 and 7.1 content to ensure clear dialogue.
+- [ ] **MANUAL-01**: User can cycle quality profiles (HighQuality → Balanced → Fast → HighQuality) via keybind
+- [ ] **MANUAL-02**: User can set specific profile directly via keybind (Ctrl+Shift+1/2/3)
+- [ ] **MANUAL-03**: Manual selection pins the profile — auto-adjust is suppressed until user re-enables it
+- [ ] **MANUAL-04**: OSD notification on every manual profile change showing profile name
 
-### Extensions (EXT)
+### uosc Integration
 
-- [ ] **EXT-01**: Integrate `thumbfast.lua` script to support seek bar thumbnail hover preview inside ModernX.
+- [ ] **UINT-01**: Quality indicator button appears in uosc control bar showing current quality level
+- [ ] **UINT-02**: Button badge displays frame drop count when > 0
+- [ ] **UINT-03**: Button click toggles auto-quality ON/OFF
+- [ ] **UINT-04**: Button long-press or right-click opens quality profile selection menu
+
+### Script Configuration
+
+- [ ] **CONF-01**: Configuration file (`script-opts/auto-quality.conf`) exposes all thresholds, intervals, and defaults
+- [ ] **CONF-02**: Config includes `enabled`, `auto_adjust`, `sample_interval`, `threshold_high/low`, `cooldown`, `hud_position`
+- [ ] **CONF-03**: Config is read at script start via `mp.options.read_options`
 
 ## v2 Requirements
 
-Deferred to future release. Tracked but not in current roadmap.
+Deferred to future milestone. Tracked but not in current scope.
 
-### Automation (AUTO)
-
-- **AUTO-01**: Automate quality profile selection based on media metadata (resolution/framerate).
+- **MONITOR-05**: Performance logging to file (CSV) for diagnostic tuning
+- **AUTOADJ-05**: Per-scene adaptation (distinguish action scenes from dialog via render time variance)
+- **UINT-05**: Adaptive polling rate (lower frequency when stable, higher when borderline)
+- **UINT-06**: Color-coded HUD (green/yellow/red thresholds)
 
 ## Out of Scope
 
-Explicitly excluded. Documented to prevent scope creep.
-
 | Feature | Reason |
 |---------|--------|
-| Custom UI from scratch | High complexity. We will use and configure ModernX, not write an entire OSC interface in Lua. |
-| 60 FPS motion interpolation | High GPU overhead and introduces interpolation artifacts. We will use display-resample/tscale oversample instead. |
+| CPU/GPU utilization display | mpv has no native access; external polling causes blocking and stutter on Windows |
+| Network bandwidth monitoring | Not relevant for local file playback; different system from render performance |
+| Per-video profile persistence | Adds state management complexity; auto-quality should "just work" |
+| Shader-level granularity (hot-unload individual shaders) | Causes pipeline stalls; profile switching is cleaner and safer |
+| Stats.lua replacement | Built-in stats.lua still works independently; this is additive, not replacement |
 
 ## Traceability
 
-Which phases cover which requirements. Updated during roadmap creation.
-
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| UIC-01 | Phase 1 | Pending |
-| UIC-02 | Phase 1 | Pending |
-| UIC-03 | Phase 1 | Pending |
-| REND-01 | Phase 1 | Pending |
-| REND-02 | Phase 1 | Pending |
-| REND-03 | Phase 2 | Pending |
-| REND-04 | Phase 2 | Pending |
-| REND-05 | Phase 2 | Pending |
-| SHAD-01 | Phase 2 | Pending |
-| SHAD-02 | Phase 2 | Pending |
-| AUD-01 | Phase 2 | Pending |
-| EXT-01 | Phase 3 | Pending |
+| MONITOR-01 | | Pending |
+| MONITOR-02 | | Pending |
+| MONITOR-03 | | Pending |
+| MONITOR-04 | | Pending |
+| AUTOADJ-01 | | Pending |
+| AUTOADJ-02 | | Pending |
+| AUTOADJ-03 | | Pending |
+| AUTOADJ-04 | | Pending |
+| CONTROLS-01 | | Pending |
+| CONTROLS-02 | | Pending |
+| CONTROLS-03 | | Pending |
+| MANUAL-01 | | Pending |
+| MANUAL-02 | | Pending |
+| MANUAL-03 | | Pending |
+| MANUAL-04 | | Pending |
+| UINT-01 | | Pending |
+| UINT-02 | | Pending |
+| UINT-03 | | Pending |
+| UINT-04 | | Pending |
+| CONF-01 | | Pending |
+| CONF-02 | | Pending |
+| CONF-03 | | Pending |
 
 **Coverage:**
-- v1 requirements: 12 total
-- Mapped to phases: 12
-- Unmapped: 0 ✓
+- v1.1 requirements: 22 total
+- Mapped to phases: 0
+- Unmapped: 22 ⚠️
 
 ---
 *Requirements defined: 2026-07-12*
-*Last updated: 2026-07-12 after initial definition*
+*Last updated: 2026-07-12 after v1.1 milestone definition*
