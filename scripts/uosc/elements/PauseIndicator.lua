@@ -14,7 +14,7 @@ function PauseIndicator:init()
 end
 
 function PauseIndicator:init_options()
-	self.base_icon_opacity = options.pause_indicator == 'flash' and 1 or 0.8
+	self.base_icon_opacity = options.pause_indicator == 'flash' and 1 or 0.85
 	self.type = options.pause_indicator
 	self:on_prop_pause()
 end
@@ -58,43 +58,52 @@ function PauseIndicator:render()
 
 	local ass = assdraw.ass_new()
 
-	-- Subtle dark scrim when paused (static only)
+	-- Subtle dark vignette-style scrim when paused (static mode only)
 	if self.fadeout then
-		ass:rect(0, 0, display.width, display.height, {color = bg, opacity = self.opacity * 0.25})
+		ass:rect(0, 0, display.width, display.height, {color = bg, opacity = self.opacity * 0.22})
 	end
 
-	-- Cinematic Glass center controls: [prev] [●play] [next]
 	local cx, cy = display.width / 2, display.height / 2
 
-	-- Sizes from spec: play circle 70px diameter, prev/next 34px, spacing 34px
-	-- Scale relative to display height so it stays proportional
-	local scale = math.min(display.width, display.height) / 600
-	local play_circle_r = math.max(35, math.floor(35 * scale))  -- radius = 35px (diameter 70px)
-	local arrow_size = math.max(22, math.floor(22 * scale))      -- prev/next icon size
-	local spacing = play_circle_r + math.max(34, math.floor(34 * scale))  -- center-to-center distance
+	-- Scale proportionally to display size — targeting ~70px circle diameter at 1080p
+	local base_scale = math.min(display.width, display.height) / 1080
+	local play_r = math.max(28, math.floor(35 * base_scale))   -- play circle radius
+	local skip_size = math.max(18, math.floor(22 * base_scale)) -- skip icon size
+	-- Center-to-center spacing: circle radius + gap
+	local skip_cx = play_r + math.max(30, math.floor(38 * base_scale))
 
-	local icon_opacity = self.base_icon_opacity * self.opacity
+	local io = self.base_icon_opacity * self.opacity
 
-	-- Prev button (skip_previous icon)
-	ass:icon(cx - spacing, cy, arrow_size, 'skip_previous',
-		{border = options.text_border * state.scale, opacity = icon_opacity}
-	)
+	if self.paused then
+		-- === PAUSED: show [ |◀◀ ] [ ●▶ ] [ ▶▶| ] ===
 
-	-- Center play circle — solid white circle with dark play triangle inside
-	-- Draw white filled circle as background
-	local pr = play_circle_r
-	ass:rect(cx - pr, cy - pr, cx + pr, cy + pr, {
-		color = 'ffffff', opacity = icon_opacity, radius = pr
-	})
-	-- Play arrow icon in dark color centered inside the circle
-	ass:icon(cx, cy, pr * 1.0, self.paused and 'play_arrow' or 'pause',
-		{color = '0c101a', border = 0, opacity = icon_opacity}
-	)
+		-- Left: skip_previous
+		ass:icon(cx - skip_cx, cy, skip_size, 'skip_previous',
+			{color = 'ffffff', border = 1.5, border_color = '000000', opacity = io * 0.9}
+		)
 
-	-- Next button (skip_next icon)
-	ass:icon(cx + spacing, cy, arrow_size, 'skip_next',
-		{border = options.text_border * state.scale, opacity = icon_opacity}
-	)
+		-- Center: white filled circle with dark play triangle
+		ass:rect(cx - play_r, cy - play_r, cx + play_r, cy + play_r, {
+			color = 'ffffff', opacity = io, radius = play_r
+		})
+		-- Play icon slightly right of center (optical compensation for triangle)
+		ass:icon(cx, cy, play_r * 1.05, 'play_arrow',
+			{color = '0c101a', border = 0, opacity = io}
+		)
+
+		-- Right: skip_next
+		ass:icon(cx + skip_cx, cy, skip_size, 'skip_next',
+			{color = 'ffffff', border = 1.5, border_color = '000000', opacity = io * 0.9}
+		)
+
+	else
+		-- === PLAYING: brief flash of play_arrow on resume ===
+		local size = math.max(40, math.floor(50 * base_scale))
+		size = size + size * (1 - self.opacity)
+		ass:icon(cx, cy, size, 'play_arrow',
+			{color = 'ffffff', border = 1.5, border_color = '000000', opacity = io}
+		)
+	end
 
 	return ass
 end
