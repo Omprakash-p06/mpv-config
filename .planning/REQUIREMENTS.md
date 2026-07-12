@@ -70,33 +70,37 @@ Deferred to future milestone. Tracked but not in current scope.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| MONITOR-01 | | Pending |
-| MONITOR-02 | | Pending |
-| MONITOR-03 | | Pending |
-| MONITOR-04 | | Pending |
-| AUTOADJ-01 | | Pending |
-| AUTOADJ-02 | | Pending |
-| AUTOADJ-03 | | Pending |
-| AUTOADJ-04 | | Pending |
-| CONTROLS-01 | | Pending |
-| CONTROLS-02 | | Pending |
-| CONTROLS-03 | | Pending |
-| MANUAL-01 | | Pending |
-| MANUAL-02 | | Pending |
-| MANUAL-03 | | Pending |
-| MANUAL-04 | | Pending |
-| UINT-01 | | Pending |
-| UINT-02 | | Pending |
-| UINT-03 | | Pending |
-| UINT-04 | | Pending |
-| CONF-01 | | Pending |
-| CONF-02 | | Pending |
-| CONF-03 | | Pending |
+| MONITOR-01 | Phase 4 | Pending |
+| MONITOR-02 | Phase 4 | Pending |
+| MONITOR-03 | Phase 4 | Pending |
+| MONITOR-04 | Phase 4 | Pending |
+| AUTOADJ-01 | Phase 5 | Pending |
+| AUTOADJ-02 | Phase 5 | Pending |
+| AUTOADJ-03 | Phase 5 | Pending |
+| AUTOADJ-04 | Phase 5 | Pending |
+| CONTROLS-01 | Phase 5 | Pending |
+| CONTROLS-02 | Phase 5 | Pending |
+| CONTROLS-03 | Phase 5 | Pending |
+| MANUAL-01 | Phase 6 | Pending |
+| MANUAL-02 | Phase 6 | Pending |
+| MANUAL-03 | Phase 6 | Pending |
+| MANUAL-04 | Phase 6 | Pending |
+| UINT-01 | Phase 7 | Pending |
+| UINT-02 | Phase 7 | Pending |
+| UINT-03 | Phase 7 | Pending |
+| UINT-04 | Phase 7 | Pending |
+| CONF-01 | Phase 4 | Pending |
+| CONF-02 | Phase 4 | Pending |
+| CONF-03 | Phase 4 | Pending |
 
 **Coverage:**
 - v1.1 requirements: 22 total
-- Mapped to phases: 0
-- Unmapped: 22 ⚠️
+- Mapped to phases: 22 ✓
+- Phase 4: CONF-01, CONF-02, CONF-03, MONITOR-01, MONITOR-02, MONITOR-03, MONITOR-04 (7)
+- Phase 5: AUTOADJ-01, AUTOADJ-02, AUTOADJ-03, AUTOADJ-04, CONTROLS-01, CONTROLS-02, CONTROLS-03 (7)
+- Phase 6: MANUAL-01, MANUAL-02, MANUAL-03, MANUAL-04 (4)
+- Phase 7: UINT-01, UINT-02, UINT-03, UINT-04 (4)
+- Unmapped: 0 ✓
 
 ---
 *Requirements defined: 2026-07-12*

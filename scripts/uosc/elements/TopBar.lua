@@ -23,10 +23,10 @@ function TopBar:init()
 		end
 	end
 
-	local close = {icon = 'close', hover_bg = '2311e8', hover_fg = 'ffffff', command = function() mp.command('quit') end}
-	local max = {icon = 'crop_square', command = maximized_command}
-	local min = {icon = 'minimize', command = function() mp.command('cycle window-minimized') end}
-	self.buttons = options.top_bar_controls == 'left' and {close, max, min} or {min, max, close}
+	local close = {icon = 'close', color = '565fff', hover_color = '404bff', icon_color = '000000', command = function() mp.command('quit') end}
+	local min = {icon = 'minimize', color = '2ebdff', hover_color = '1ea3eb', icon_color = '000000', command = function() mp.command('cycle window-minimized') end}
+	local max = {icon = 'crop_square', color = '3fc927', hover_color = '2ebd1a', icon_color = '000000', command = maximized_command}
+	self.buttons = options.top_bar_controls == 'left' and {close, min, max} or {min, max, close}
 
 	self:decide_titles()
 	self:decide_enabled()
@@ -145,9 +145,9 @@ function TopBar:render()
 		for _, button in ipairs(self.buttons) do
 			local rect = {ax = button_ax, ay = self.ay, bx = button_ax + self.size, by = self.by}
 			local is_hover = get_point_to_rectangle_proximity(cursor, rect) == 0
-			local opacity = is_hover and 1 or config.opacity.controls
-			local button_fg = is_hover and (button.hover_fg or bg) or fg
-			local button_bg = is_hover and (button.hover_bg or fg) or bg
+			local opacity = 1
+			local button_bg = is_hover and button.hover_color or button.color
+			local icon_color = is_hover and button.icon_color or button.color
 
 			cursor:zone('primary_down', rect, button.command)
 
@@ -156,14 +156,14 @@ function TopBar:render()
 			local bg_bx, bg_by = bg_ax + bg_size, bg_ay + bg_size
 
 			ass:rect(bg_ax, bg_ay, bg_bx, bg_by, {
-				color = button_bg, opacity = visibility * opacity, radius = state.radius,
+				color = button_bg, opacity = visibility * opacity, radius = bg_size / 2,
 			})
 
 			ass:icon(bg_ax + bg_size / 2, bg_ay + bg_size / 2, bg_size * 0.5, button.icon, {
-				color = button_fg,
+				color = icon_color,
 				border_color = button_bg,
 				opacity = visibility,
-				border = options.text_border * state.scale,
+				border = 0,
 			})
 
 			button_ax = button_ax + self.size

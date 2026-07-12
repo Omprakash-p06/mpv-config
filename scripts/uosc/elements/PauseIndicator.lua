@@ -68,11 +68,32 @@ function PauseIndicator:render()
 	size = size + size * (1 - self.opacity)
 
 	if self.paused then
-		ass:icon(display.width / 2, display.height / 2, size, 'pause',
+		local cx, cy = display.width / 2, display.height / 2
+		local spacing = size * 1.3
+
+		-- Left: fast_rewind
+		ass:icon(cx - spacing, cy, size * 0.7, 'fast_rewind',
+			{border = 1, opacity = self.base_icon_opacity * self.opacity}
+		)
+
+		-- Center: play_arrow inside white circle
+		local circle_size = size * 1.1
+		local ax, ay = cx - circle_size / 2, cy - circle_size / 2
+		local bx, by = cx + circle_size / 2, cy + circle_size / 2
+		ass:rect(ax, ay, bx, by, {
+			color = 'ffffff', opacity = self.base_icon_opacity * self.opacity, radius = circle_size / 2
+		})
+		ass:icon(cx + circle_size * 0.05, cy, circle_size * 0.5, 'play_arrow',
+			{color = '000000', opacity = self.base_icon_opacity * self.opacity, border = 0}
+		)
+
+		-- Right: fast_forward
+		ass:icon(cx + spacing, cy, size * 0.7, 'fast_forward',
 			{border = 1, opacity = self.base_icon_opacity * self.opacity}
 		)
 	else
-		ass:icon(display.width / 2, display.height / 2, size * 1.2, 'play_arrow',
+		local cx, cy = display.width / 2, display.height / 2
+		ass:icon(cx, cy, size * 1.1, 'play_arrow',
 			{border = 1, opacity = self.base_icon_opacity * self.opacity}
 		)
 	end
