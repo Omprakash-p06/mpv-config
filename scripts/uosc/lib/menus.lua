@@ -41,6 +41,9 @@ end
 
 local function update_active_profiles(items)
 	local active_profile = mp.get_property("user-data/quality-profile", "Balanced")
+	if active_profile then
+		active_profile = active_profile:gsub('^"(.*)"$', '%1')
+	end
 	local function traverse(items_list)
 		for _, item in ipairs(items_list) do
 			if item.items then

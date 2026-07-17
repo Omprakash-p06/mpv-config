@@ -2,6 +2,14 @@
 
 A minimalist, high-fidelity configuration for **mpv** on Windows. Combines premium video rendering (GLSL upscaling, debanding, 10-bit dither) with the modern **uosc** interface and timeline thumbnail previews.
 
+## Preview
+
+![Player View](doc/player_view.jpg)
+*Cinematic Glass Interface with Subtitles and 8px Progress Bar*
+
+![Profiles Menu](doc/menu_profiles.png)
+*Right-click Context Menu with active profile checkmark indicator*
+
 ---
 
 ## Features
@@ -9,8 +17,10 @@ A minimalist, high-fidelity configuration for **mpv** on Windows. Combines premi
 - **uosc UI** — Minimalist on-screen controller with right-click context menu, hierarchical settings, and clean glass-panel popups
 - **thumbfast** — Hover-frame thumbnails on the timeline seekbar
 - **Stream quality menu** — Per-URL video/audio format selection via `Q` / `Alt+Q`; reset to default via context menu
-- **3 rendering profiles** — HighQuality (FSRCNNX + KrigBilateral), Balanced (Ravu + CfL Prediction), Fast (bilinear), switchable from context menu
-- **Conditional 4K downscaling** — `ssimds.glsl` loads automatically for ≥3840×2160 content to prevent GPU overload
+- **Dynamic Quality Profiles** — Switch between `HighQuality`, `Balanced`, and `Fast` rendering profiles directly from the context menu (with checkmark tick indicator showing the active profile)
+- **Quality Orchestrator Script** — Backend Lua script (`quality-profiles.lua`) manages profile transitions, prevents option persistence bugs (like disabled dithering sticking), and applies custom GLSL shader chains dynamically
+- **Conditional 4K downscaling** — `ssimds.glsl` loads automatically for ≥3840×2160 content to prevent GPU overload without colliding with upscaling shaders
+- **Enhanced 8px Progress Bar** — Thicker, highly visible minimized timeline progress bar at the bottom of the window
 - **Multi-channel downmixing** — 5.1/7.1 → stereo with LFE lowpass and dialogue-preserving pan matrices
 - **Auto-debanding** — 2-iteration debanding with anime-tuned threshold (64) in Balanced profile
 - **Autoplaylist** — Adjacent media files auto-appended to the play queue
@@ -32,6 +42,7 @@ mpv-config/
 │   ├── autoload.lua          # Directory playlist loader
 │   ├── thumbfast.lua         # Timeline thumbnail generator
 │   ├── quality-menu.lua      # Stream quality selector
+│   ├── quality-profiles.lua  # Dynamic rendering profile orchestrator
 │   └── uosc/                 # uosc OSC package
 ├── fonts/
 │   ├── uosc_icons.otf        # Material Icons for UI buttons
@@ -121,6 +132,6 @@ mpv-config/
 - **Cursor** auto-hides after 1 second of inactivity
 - **Save position on quit** is enabled
 - **Pause indicator** is static (always centered on pause)
-- **Timeline** sits above controls with a 20px gap; subtitles sit ~22px above the timeline
+- **Timeline / Progress Bar** — Progress bar is 8px thick for high visibility. The main timeline sits above controls with a 20px gap; subtitles sit ~22px above the timeline.
 - **Top bar** always visible, showing media title (stripped of `[Group]` tags and file extensions)
 - **Window controls** (minimize/maximize/close) always white with dark shadow for visibility on bright content
