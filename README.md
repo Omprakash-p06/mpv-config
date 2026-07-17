@@ -59,11 +59,22 @@ mpv-config/
 
 ## Installation & Setup
 
-You can set up this configuration using one of the following two methods:
+### Option A: Automated One-Click Setup (Recommended)
+We provide an automated script **`setup.bat`** at the root of the repository to make installation extremely simple:
 
-### Method 1: Portable Setup (Highly Recommended)
-This is the cleanest and most self-contained method. It keeps your configurations, scripts, and shaders grouped together in the same directory as the player's executable.
+1. Clone or download this repository.
+2. Double-click **`setup.bat`** at the root of the folder:
+   - **Portable Setup:** If the script detects `mpv.exe` in the current or parent directory (e.g. if the repo is cloned inside your `mpv` folder), it will automatically create a `portable_config/` directory next to the player executable and copy all config files, scripts, and shaders into it.
+   - **Global Setup:** If run elsewhere, it will automatically create and populate your global configuration directory at `%APPDATA%\mpv\`.
+3. Open any video file in **mpv** to enjoy the Cinematic Glass UI!
 
+---
+
+### Option B: Manual Setup
+
+If you prefer to copy the files manually, you can set it up in one of two configurations:
+
+#### Method 1: Portable Setup
 1. Go to your `mpv` installation folder (where `mpv.exe` is located, e.g., `C:\Program Files\MPV\`, or your scoop folder `C:\Users\<You>\scoop\apps\mpv\current\`).
 2. Create a new folder named **`portable_config`** inside that directory.
 3. Copy all folders and files from this repository into the `portable_config` folder:
@@ -72,7 +83,7 @@ This is the cleanest and most self-contained method. It keeps your configuration
 
    Your directory layout should look like this:
    ```text
-   C:\Program Files\MPV\ (or your main mpv folder)
+   C:\Program Files\MPV\
    ├── mpv.exe
    └── portable_config\
        ├── mpv.conf
@@ -84,24 +95,17 @@ This is the cleanest and most self-contained method. It keeps your configuration
        └── shaders\
    ```
 
-### Method 2: Global User Setup
-Use this method if you prefer to keep configurations in your user profile:
-
-1. Locate or create your global configuration directory:
-   - Press `Win + R`, type `%APPDATA%\mpv` and hit Enter (typically resolves to `C:\Users\<You>\AppData\Roaming\mpv\`).
+#### Method 2: Global User Setup
+1. Press `Win + R`, type `%APPDATA%\mpv` and hit Enter (typically resolves to `C:\Users\<You>\AppData\Roaming\mpv\`).
 2. Copy all files and folders from this repository directly into this folder:
    - Place `mpv.conf`, `input.conf`, and `profiles.conf` at the root of the folder.
    - Place the `script-opts\`, `scripts\`, `fonts\`, and `shaders\` folders inside it.
 
 ---
 
-### Step 3: Install UI Fonts (Required)
-Regardless of the installation method chosen, you **must** install the bundled UI fonts so that the **uosc** interface icons and seekbar textures render correctly:
-1. Open the `fonts/` folder (located in this repository or your configuration folder).
-2. Right-click **`uosc_icons.otf`** and click **Install** (provides Material Icons for control buttons).
-3. Right-click **`uosc_textures.ttf`** and click **Install** (provides texture elements for the seekbar).
+> [!NOTE]
+> **Zero-Effort Font Loading:** You **do not need** to install the bundled UI fonts (`uosc_icons.otf` and `uosc_textures.ttf`) system-wide. `mpv` automatically scans the `fonts/` subdirectory in your config folder on launch and loads them dynamically.
 
-4. **Launch mpv** — open any video file. Right-click to access the full context menu and start playing!
 
 ---
 
