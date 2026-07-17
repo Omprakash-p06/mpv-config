@@ -214,6 +214,13 @@ function Menu:update(data)
 
 			local item = {}
 			table_assign_exclude(item, item_data, internal_props_set)
+			if item.value and item.value:match("set%-quality%-profile") then
+				local f = io.open("c:/Users/OM Prakash/Documents/mpv-config/menu_debug.log", "a")
+				if f then
+					f:write(string.format("Serialized Item: %s | Active: %s | Icon: %s\n", tostring(item.title), tostring(item.active), tostring(item.icon)))
+					f:close()
+				end
+			end
 			if item.keep_open == nil then item.keep_open = menu.keep_open end
 
 			-- Submenu
@@ -225,6 +232,7 @@ function Menu:update(data)
 
 			menu.items[i] = item
 		end
+
 
 		if menu.is_root then menu.selected_index = menu_data.selected_index or first_active_index end
 
@@ -1418,6 +1426,7 @@ function Menu:render()
 
 			-- Background
 			local highlight_opacity = 0 + (item.active and 0.8 or 0) + (is_selected and 0.15 or 0)
+
 			if highlight_opacity > 0 then
 				ass:rect(ax + self.padding, item_ay, bx - self.padding, item_by, {
 					radius = state.radius,

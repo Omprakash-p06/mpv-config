@@ -40,8 +40,8 @@ function open_command_menu(data, opts)
 end
 
 local function update_active_profiles(items)
-	local active_profile = mp.get_property("user-data/quality-profile", "Balanced")
-	if active_profile then
+	local active_profile = mp.get_property_native("user-data/quality-profile") or "Balanced"
+	if type(active_profile) == "string" then
 		active_profile = active_profile:gsub('^"(.*)"$', '%1')
 	end
 	local function traverse(items_list)
@@ -59,6 +59,7 @@ local function update_active_profiles(items)
 	end
 	traverse(items)
 end
+
 
 ---@param opts? OpenCommandMenuOptions
 function toggle_menu_with_items(opts)

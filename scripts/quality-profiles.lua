@@ -1,8 +1,8 @@
 local mp = require 'mp'
 
 local function apply_profile(profile_name)
-    -- Expose the active profile name to user-data for uosc menu integration
-    mp.set_property("user-data/quality-profile", profile_name)
+    -- Expose the active profile name to user-data for uosc menu integration natively
+    mp.set_property_native("user-data/quality-profile", profile_name)
 
     -- Apply the core quality profile from profiles.conf
     mp.command("apply-profile " .. profile_name)
