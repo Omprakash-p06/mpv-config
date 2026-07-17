@@ -57,53 +57,64 @@ mpv-config/
 
 ---
 
-## Installation & Setup
+## 🚀 Quick Installation & Setup
 
-### Option A: Automated One-Click Setup (Recommended)
-We provide an automated script **`setup.bat`** at the root of the repository to make installation extremely simple:
+> [!IMPORTANT]
+> **Choose ONE of the two setup options below.** Option A is highly recommended for its simplicity.
 
-1. Clone or download this repository.
-2. Double-click **`setup.bat`** at the root of the folder:
-   - **Portable Setup:** If the script detects `mpv.exe` in the current or parent directory (e.g. if the repo is cloned inside your `mpv` folder), it will automatically create a `portable_config/` directory next to the player executable and copy all config files, scripts, and shaders into it.
+### Option A: ⚡ Automated One-Click Setup (Recommended)
+We provide an automated script **`setup.bat`** at the root of the repository to configure everything for you instantly.
+
+1. **Clone or download** this repository.
+2. **Double-click `setup.bat`** at the root of the folder:
+   - **Portable Setup:** If the script detects `mpv.exe` in the current or parent directory (e.g. if the repo is cloned inside your `mpv` folder), it will automatically create a `portable_config/` directory next to the player executable and copy all configuration files, scripts, and shaders into it.
    - **Global Setup:** If run elsewhere, it will automatically create and populate your global configuration directory at `%APPDATA%\mpv\`.
-3. Open any video file in **mpv** to enjoy the Cinematic Glass UI!
+3. **Open any video file** in **mpv** to enjoy the Cinematic Glass UI!
 
 ---
 
-### Option B: Manual Setup
+### Option B: 🛠️ Manual Setup
 
-If you prefer to copy the files manually, you can set it up in one of two configurations:
+If you prefer to copy the files manually, click to expand one of the configurations below:
 
-#### Method 1: Portable Setup
+<details>
+<summary><b>Method 1: Portable Setup (Highly Recommended)</b></summary>
+This keeps your configurations, scripts, and shaders grouped together in the same directory as the player's executable, preventing conflicts with other mpv installations.
+
 1. Go to your `mpv` installation folder (where `mpv.exe` is located, e.g., `C:\Program Files\MPV\`, or your scoop folder `C:\Users\<You>\scoop\apps\mpv\current\`).
 2. Create a new folder named **`portable_config`** inside that directory.
 3. Copy all folders and files from this repository into the `portable_config` folder:
    - Place `mpv.conf`, `input.conf`, and `profiles.conf` at the root of `portable_config\`.
    - Place the `script-opts\`, `scripts\`, `fonts\`, and `shaders\` folders inside `portable_config\`.
 
-   Your directory layout should look like this:
-   ```text
-   C:\Program Files\MPV\
-   ├── mpv.exe
-   └── portable_config\
-       ├── mpv.conf
-       ├── input.conf
-       ├── profiles.conf
-       ├── script-opts\
-       ├── scripts\
-       ├── fonts\
-       └── shaders\
-   ```
+Your directory layout should look like this:
+```text
+C:\Program Files\MPV\
+├── mpv.exe
+└── portable_config\
+    ├── mpv.conf
+    ├── input.conf
+    ├── profiles.conf
+    ├── script-opts\
+    ├── scripts\
+    ├── fonts\
+    └── shaders\
+```
+</details>
 
-#### Method 2: Global User Setup
+<details>
+<summary><b>Method 2: Global User Setup</b></summary>
+Use this method if you prefer to keep configurations in your user profile:
+
 1. Press `Win + R`, type `%APPDATA%\mpv` and hit Enter (typically resolves to `C:\Users\<You>\AppData\Roaming\mpv\`).
 2. Copy all files and folders from this repository directly into this folder:
    - Place `mpv.conf`, `input.conf`, and `profiles.conf` at the root of the folder.
    - Place the `script-opts\`, `scripts\`, `fonts\`, and `shaders\` folders inside it.
+</details>
 
 ---
 
-> [!NOTE]
+> [!TIP]
 > **Zero-Effort Font Loading:** You **do not need** to install the bundled UI fonts (`uosc_icons.otf` and `uosc_textures.ttf`) system-wide. `mpv` automatically scans the `fonts/` subdirectory in your config folder on launch and loads them dynamically.
 
 
