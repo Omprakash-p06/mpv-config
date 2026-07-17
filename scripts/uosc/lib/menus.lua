@@ -39,12 +39,32 @@ function open_command_menu(data, opts)
 	return menu
 end
 
+local function update_active_profiles(items)
+	local active_profile = mp.get_property("user-data/quality-profile", "Balanced")
+	local function traverse(items_list)
+		for _, item in ipairs(items_list) do
+			if item.items then
+				traverse(item.items)
+			elseif item.value then
+				local profile = item.value:match("script%-message%s+set%-quality%-profile%s+(%a+)")
+				if profile then
+					item.active = (profile == active_profile)
+					item.icon = (profile == active_profile) and "check" or nil
+				end
+			end
+		end
+	end
+	traverse(items)
+end
+
 ---@param opts? OpenCommandMenuOptions
 function toggle_menu_with_items(opts)
 	if Menu:is_open('menu') then
 		Menu:close()
 	else
-		open_command_menu({type = 'menu', items = get_menu_items(), search_submenus = true}, opts)
+		local items = get_menu_items()
+		update_active_profiles(items)
+		open_command_menu({type = 'menu', items = items, search_submenus = true}, opts)
 	end
 end
 
