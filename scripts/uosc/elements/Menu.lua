@@ -214,13 +214,6 @@ function Menu:update(data)
 
 			local item = {}
 			table_assign_exclude(item, item_data, internal_props_set)
-			if item.value and item.value:match("set%-quality%-profile") then
-				local f = io.open("c:/Users/OM Prakash/Documents/mpv-config/menu_debug.log", "a")
-				if f then
-					f:write(string.format("Serialized Item: %s | Active: %s | Icon: %s\n", tostring(item.title), tostring(item.active), tostring(item.icon)))
-					f:close()
-				end
-			end
 			if item.keep_open == nil then item.keep_open = menu.keep_open end
 
 			-- Submenu
