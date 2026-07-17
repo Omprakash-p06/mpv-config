@@ -57,32 +57,51 @@ mpv-config/
 
 ---
 
-## Installation
+## Installation & Setup
 
-1. **Locate your mpv config directory**:
-   - Windows: `%APPDATA%\mpv\` (typically `C:\Users\<You>\AppData\Roaming\mpv\`)
+You can set up this configuration using one of the following two methods:
 
-2. **Copy files** into that directory:
-   - Place `mpv.conf`, `input.conf`, `profiles.conf` at the root
-   - Place `script-opts/`, `scripts/`, `fonts/`, `shaders/` directories and their contents
+### Method 1: Portable Setup (Highly Recommended)
+This is the cleanest and most self-contained method. It keeps your configurations, scripts, and shaders grouped together in the same directory as the player's executable.
 
-   Final structure should look like:
+1. Go to your `mpv` installation folder (where `mpv.exe` is located, e.g., `C:\Program Files\MPV\`, or your scoop folder `C:\Users\<You>\scoop\apps\mpv\current\`).
+2. Create a new folder named **`portable_config`** inside that directory.
+3. Copy all folders and files from this repository into the `portable_config` folder:
+   - Place `mpv.conf`, `input.conf`, and `profiles.conf` at the root of `portable_config\`.
+   - Place the `script-opts\`, `scripts\`, `fonts\`, and `shaders\` folders inside `portable_config\`.
+
+   Your directory layout should look like this:
+   ```text
+   C:\Program Files\MPV\ (or your main mpv folder)
+   ├── mpv.exe
+   └── portable_config\
+       ├── mpv.conf
+       ├── input.conf
+       ├── profiles.conf
+       ├── script-opts\
+       ├── scripts\
+       ├── fonts\
+       └── shaders\
    ```
-   %APPDATA%\mpv\
-   ├── mpv.conf
-   ├── input.conf
-   ├── profiles.conf
-   ├── script-opts\
-   ├── scripts\
-   ├── fonts\
-   └── shaders\
-   ```
 
-3. **Install fonts** (one-time):
-   - Open `fonts/uosc_icons.otf` and click **Install** (provides Material Icons for UI button labels)
-   - Open `fonts/uosc_textures.ttf` and click **Install** (provides seekbar textures)
+### Method 2: Global User Setup
+Use this method if you prefer to keep configurations in your user profile:
 
-4. **Run mpv** — open any video file. Right-click to access the full context menu.
+1. Locate or create your global configuration directory:
+   - Press `Win + R`, type `%APPDATA%\mpv` and hit Enter (typically resolves to `C:\Users\<You>\AppData\Roaming\mpv\`).
+2. Copy all files and folders from this repository directly into this folder:
+   - Place `mpv.conf`, `input.conf`, and `profiles.conf` at the root of the folder.
+   - Place the `script-opts\`, `scripts\`, `fonts\`, and `shaders\` folders inside it.
+
+---
+
+### Step 3: Install UI Fonts (Required)
+Regardless of the installation method chosen, you **must** install the bundled UI fonts so that the **uosc** interface icons and seekbar textures render correctly:
+1. Open the `fonts/` folder (located in this repository or your configuration folder).
+2. Right-click **`uosc_icons.otf`** and click **Install** (provides Material Icons for control buttons).
+3. Right-click **`uosc_textures.ttf`** and click **Install** (provides texture elements for the seekbar).
+
+4. **Launch mpv** — open any video file. Right-click to access the full context menu and start playing!
 
 ---
 
